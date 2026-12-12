@@ -134,13 +134,13 @@ function animation(layer, frame) {
 }
 
 export async function withComposition(
-  { workspace, document, browser, coreSha256, outputId, signal },
+  { workspace, document, browser, coreSha256, corePath = runtimeURL, outputId, signal },
   consume,
 ) {
   const { output, layers, body } = compile(document, outputId);
   const errors = await lint(body);
   if (errors.length) throw new RenderError("lint_failed:" + errors.join(","));
-  const code = await readFile(runtimeURL);
+  const code = await readFile(corePath);
   if (hash(code) !== coreSha256) throw new RenderError("runtime_changed");
   return withOfflinePage(
     { workspace, browser, assets: document.assets, signal },
@@ -149,7 +149,7 @@ export async function withComposition(
       const { width, height } = output;
       await page.setViewport({ width, height, deviceScaleFactor: 1 });
       await page.evaluate((markup) => {
-        document.body.innerHTML = markup;
+        window.document.body.innerHTML = markup;
       }, body);
       const fonts = await resolveFonts(context, document);
       for (const layer of layers) {
@@ -157,9 +157,9 @@ export async function withComposition(
         const font = fonts.get(layer.font);
         const overflow = await page.evaluate(
           async ({ layer, src, font }) => {
-            const el = document.getElementById("layer-" + layer.id);
+            const el = window.document.getElementById("layer-" + layer.id);
             if (layer.kind === "image") {
-              const image = document.createElement("img");
+              const image = window.document.createElement("img");
               Object.assign(image.style, {
                 width: "100%",
                 height: "100%",
@@ -180,10 +180,10 @@ export async function withComposition(
                 overflowWrap: "anywhere",
                 color: layer.fill,
               });
-              const content = document.createElement("div");
+              const content = window.document.createElement("div");
               content.textContent = layer.text;
               el.append(content);
-              await document.fonts.ready;
+              await window.document.fonts.ready;
               return (
                 el.scrollWidth > el.clientWidth + 1 ||
                 el.scrollHeight > el.clientHeight + 1 ||
@@ -216,7 +216,7 @@ export async function withComposition(
             await window.__hfWaitForSeekCompletion?.();
             const bounds = [];
             for (const state of states) {
-              const el = document.getElementById("layer-" + state.id);
+              const el = window.document.getElementById("layer-" + state.id);
               el.style.opacity = String(state.opacity);
               el.style.transform =
                 "translate(" +

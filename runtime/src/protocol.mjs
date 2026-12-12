@@ -31,7 +31,7 @@ const operations = {
   "assets.check": localOperation({ assets: "array<{id,path,sha256}>" }, "verified-files"),
 };
 
-function validate(request) {
+export function validate(request, available = operations) {
   const id = isObject(request) && validId(request.id) ? request.id : null;
   if (!id || !noExtra(request, ["id", "protocol", "op", "params"])) {
     return failure(
@@ -51,7 +51,7 @@ function validate(request) {
       "Negotiate protocol 1 or install a compatible release.",
     );
   }
-  if (typeof request.op !== "string" || !Object.hasOwn(operations, request.op)) {
+  if (typeof request.op !== "string" || !Object.hasOwn(available, request.op)) {
     return failure(
       id,
       "unknown_operation",
@@ -61,7 +61,7 @@ function validate(request) {
     );
   }
   const params = request.params;
-  if (!isObject(params) || !noExtra(params, Object.keys(operations[request.op].input))) {
+  if (!isObject(params) || !noExtra(params, Object.keys(available[request.op].input))) {
     return failure(
       id,
       "invalid_params",

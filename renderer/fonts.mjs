@@ -15,9 +15,9 @@ export async function resolveFonts({ page, asset }, document) {
       async ({ family, source }) => {
         try {
           const face = await new FontFace(family, 'url("' + source + '")').load();
-          document.fonts.add(face);
-          await document.fonts.ready;
-          return face.status === "loaded" && document.fonts.check("16px " + family);
+          window.document.fonts.add(face);
+          await window.document.fonts.ready;
+          return face.status === "loaded" && window.document.fonts.check("16px " + family);
         } catch {
           return false;
         }

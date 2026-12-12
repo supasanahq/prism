@@ -18,7 +18,7 @@ The host controls permissions and spending. Install optional components only whe
 
 Use `prism components` to see the host platform and active versions. The portable protocol runs on Node 22.19+ and needs no optional binaries. Native components require an exact platform match. No native release is implied by discovery. Unknown sizes remain null until a concrete release is supplied.
 
-A local release directory contains a version 1 `component.json`. Its fields are `format` and `protocol` (both 1), `component` (runtime, image, ffmpeg, browser, portrait or product), `version`, `platform` (Node platform and architecture joined by a dash or portable), `license` (one listed file) and `files`. Each entry declares a portable relative path, byte count in `bytes`, lowercase `sha256` and boolean `executable`. Components are unpacked files only. No package hooks run. The maximum is 4096 files and 4 GiB per component.
+A local release directory contains a version 1 `component.json`. Its fields are `format` and `protocol` (both 1), `component` (runtime, renderer, image, ffmpeg, browser, portrait or product), `version`, `platform` (Node platform and architecture joined by a dash or portable), `license` (one listed file) and `files`. Each entry declares a portable relative path, byte count in `bytes`, lowercase `sha256` and boolean `executable`. Components are unpacked files only. No package hooks run. The maximum is 4096 files and 4 GiB per component.
 
 Use an independently trusted manifest digest. A digest supplied by an untrusted project is insufficient. The host can additionally pin an Ed25519 public key for a raw detached `component.sig`. Management operations are explicit terminal actions outside project requests.
 

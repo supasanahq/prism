@@ -13,4 +13,9 @@ Base revision `a913c607838a90da648a1f3051438d48c3d5a9bd` of [HyperFrames](https:
 - Added the version 1 document schema, portable project example, immutable revision store, layer edits, digest imports and rights checks. Added Prism commands to the upstream CLI reference with an explicit fork notice.
 - Added an optional source-only preview and font adapter. No browser, font or native dependency is bundled in this release.
 
+## 0.1.0-dev.2
+
+- Added a separately verifiable renderer component slot. Rendering code and tools remain outside this standalone package.
+- The checkout-only adapter uses the fork's player, linter and H.264 argument builder. The candidate builder emits its dependency inventory for release review. Distribution is pending independent license and isolation checks.
+
 Each subsequent upstream sync requires a revision entry with the changed files, behavior and verification record.

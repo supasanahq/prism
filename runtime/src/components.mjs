@@ -5,7 +5,7 @@ import { homedir } from "node:os";
 import { join, dirname, resolve } from "node:path";
 import { pipeline } from "node:stream/promises";
 
-const names = ["runtime", "image", "ffmpeg", "browser", "portrait", "product"];
+const names = ["runtime", "renderer", "image", "ffmpeg", "browser", "portrait", "product"];
 const platform = process.platform + "-" + process.arch;
 const digest = /^[a-f0-9]{64}$/;
 const sha = (data) => createHash("sha256").update(data).digest("hex");
@@ -170,12 +170,13 @@ async function inspect(dir, name, id, full = false) {
 }
 
 // Hosts supply pins from their own release catalog, never from project input.
-export async function verifiedRuntime(pins) {
-  const dir = await root("runtime");
+export async function verifiedRuntime(pins, component = "runtime") {
+  requireValue(component === "runtime" || component === "renderer");
+  const dir = await root(component);
   const current = dir && (await readState(dir));
-  requireValue(current?.active, "runtime_missing");
+  requireValue(current?.active, component + "_missing");
   requireValue(Array.isArray(pins) && pins.includes(current.active), "untrusted_runtime");
-  const info = await inspect(dir, "runtime", current.active, true);
+  const info = await inspect(dir, component, current.active, true);
   return { ...info, entry: join(dir, current.active, "bin", "prism.mjs") };
 }
 
