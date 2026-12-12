@@ -1,3 +1,4 @@
+// Modified by Prism to test the archived upstream workflows.
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -8,7 +9,7 @@ import test from "node:test";
 import { parse } from "yaml";
 
 const workflow = parse(
-  readFileSync(new URL("../.github/workflows/publish.yml", import.meta.url), "utf8"),
+  readFileSync(new URL("../.github/upstream-workflows/publish.yml", import.meta.url), "utf8"),
 );
 const names = [
   "hyperframes-lambda-handler.zip",

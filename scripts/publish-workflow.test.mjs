@@ -1,3 +1,4 @@
+// Modified by Prism to test the archived upstream workflows.
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -17,7 +18,10 @@ import { gzipSync } from "node:zlib";
 import test from "node:test";
 import { parse } from "yaml";
 
-const workflow = readFileSync(new URL("../.github/workflows/publish.yml", import.meta.url), "utf8");
+const workflow = readFileSync(
+  new URL("../.github/upstream-workflows/publish.yml", import.meta.url),
+  "utf8",
+);
 const config = parse(workflow);
 const publish = config.jobs.publish;
 const pack = config.jobs.pack;
@@ -1344,7 +1348,10 @@ test("the Lambda ffmpeg ships only when it matches its committed digest", () => 
   );
 
   const image = parse(
-    readFileSync(new URL("../.github/workflows/lambda-arm64-image.yml", import.meta.url), "utf8"),
+    readFileSync(
+      new URL("../.github/upstream-workflows/lambda-arm64-image.yml", import.meta.url),
+      "utf8",
+    ),
   );
   assert.ok(
     digestCheck(image.jobs.ffmpeg.steps) > 0,

@@ -1,3 +1,4 @@
+// Modified by Prism to test the archived upstream workflows.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -262,7 +263,7 @@ test("each package's test files run once, in one call per package", () => {
 
 // Without pipefail a piped step exits with its last command's code, so `gate | tee` never fails the job.
 test("every CI step that runs the parity script fails the job when the script fails", () => {
-  const jobs = Object.values(parse(read(".github/workflows/ci.yml")).jobs);
+  const jobs = Object.values(parse(read(".github/upstream-workflows/ci.yml")).jobs);
   const action = parse(read(".github/actions/sealed-parity/action.yml")).runs;
   const steps = [...jobs, action].flatMap((job) =>
     (job.steps ?? [])

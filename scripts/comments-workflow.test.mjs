@@ -1,3 +1,4 @@
+// Modified by Prism to test the archived upstream workflows.
 // A branch cut before a Comments script existed has no copy of it; the job must then run every
 // script from the base, or it crashes before grading (seen on branches older than #4444, #4445).
 import assert from "node:assert/strict";
@@ -9,7 +10,7 @@ import { test } from "node:test";
 import { parse } from "yaml";
 
 const job = parse(
-  readFileSync(new URL("../.github/workflows/comments.yml", import.meta.url), "utf8"),
+  readFileSync(new URL("../.github/upstream-workflows/comments.yml", import.meta.url), "utf8"),
 ).jobs.comments;
 const SCRIPTS = job.env.COMMENT_SCRIPTS.trim().split(/\s+/);
 const pick = job.steps.find((s) => s.name === "Pick the checks");

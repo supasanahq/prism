@@ -1,3 +1,4 @@
+// Modified by Prism to test the archived upstream workflows.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -75,7 +76,7 @@ test("completeNotes appends nothing when no commit is missing", () => {
 
 test("the pack job publishes the completed notes, and the credentialed publish job runs no repo script", () => {
   const workflow = parse(
-    readFileSync(new URL("../.github/workflows/publish.yml", import.meta.url), "utf8"),
+    readFileSync(new URL("../.github/upstream-workflows/publish.yml", import.meta.url), "utf8"),
   );
   const collect = workflow.jobs.pack.steps.find(
     (step: { name?: string }) => step.name === "Collect release bundle",

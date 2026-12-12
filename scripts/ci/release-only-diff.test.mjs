@@ -1,3 +1,4 @@
+// Modified by Prism to test the archived upstream workflows.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -309,7 +310,7 @@ test("--verify refuses manifests that move from different versions", () => {
 // failed on notes that missed a PR merged after the cut.
 test("a release whose checks fail cannot merge: the required Build fails with them", () => {
   const ci = parse(
-    readFileSync(new URL("../../.github/workflows/ci.yml", import.meta.url), "utf8"),
+    readFileSync(new URL("../../.github/upstream-workflows/ci.yml", import.meta.url), "utf8"),
   );
   const build = ci.jobs.build;
   assert.equal(build.name, "Build");
@@ -324,7 +325,10 @@ test("a release whose checks fail cannot merge: the required Build fails with th
 });
 
 test("the merge queue runs the release checks on a release diff", () => {
-  const ci = readFileSync(new URL("../../.github/workflows/ci.yml", import.meta.url), "utf8");
+  const ci = readFileSync(
+    new URL("../../.github/upstream-workflows/ci.yml", import.meta.url),
+    "utf8",
+  );
   assert.match(ci, /release-checks:[\s\S]*merge_group[\s\S]*release_diff/);
   assert.match(
     ci,
@@ -360,7 +364,7 @@ test("classify works on plain data", () => {
 
 test("every heavy workflow asks the release-only action, and the decision is used where the heavy jobs read it", () => {
   const read = (name) =>
-    readFileSync(new URL(`../../.github/workflows/${name}.yml`, import.meta.url), "utf8");
+    readFileSync(new URL(`../../.github/upstream-workflows/${name}.yml`, import.meta.url), "utf8");
   for (const name of [
     "ci",
     "regression",

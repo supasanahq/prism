@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Modified by Prism to check the original catalog in its upstream README.
 // Holds every place that lists the published skills, or states how many there are, to the
 // skills/ folder, so adding, removing or renaming a skill cannot leave a stale copy behind.
 
@@ -12,7 +13,7 @@ const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // Files whose bullets or table rows name each skill as `/<name>`.
 export const LIST_SURFACES = [
   "CLAUDE.md",
-  "README.md",
+  "UPSTREAM.md",
   "docs/guides/skills.mdx",
   "packages/cli/src/templates/_shared/CLAUDE.md",
   "packages/cli/src/templates/_shared/AGENTS.md",

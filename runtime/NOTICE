@@ -1,0 +1,9 @@
+Prism by Halleyfy
+A fork of HyperFrames by HeyGen, licensed under the Apache License, Version 2.0.
+Upstream source: https://github.com/heygen-com/hyperframes
+Base revision: a913c607838a90da648a1f3051438d48c3d5a9bd
+Fork: https://github.com/supasanahq/prism
+
+This distribution is maintained independently. Original credits, including
+notices for material outside this distribution, remain in CREDITS.md in
+the source repository. See CHANGES.md and THIRD-PARTY.md in this package.

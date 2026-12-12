@@ -1,3 +1,4 @@
+// Modified by Prism to test the archived upstream workflows.
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -9,7 +10,7 @@ import { parse } from "yaml";
 // A slow runner must not drop a PR from the merge queue: its shard is marked, re-run once on a fresh runner,
 // and the re-run's evidence is what the gate reads.
 const ci = parse(
-  readFileSync(join(import.meta.dirname, "..", ".github", "workflows", "ci.yml"), "utf8"),
+  readFileSync(join(import.meta.dirname, "..", ".github", "upstream-workflows", "ci.yml"), "utf8"),
 );
 const jobs = ci.jobs;
 const step = (job, name) => jobs[job].steps.find((s) => s.name === name);
@@ -171,7 +172,7 @@ test("the parity row reads the sealed runs judged against this head's unsealed v
 
 test('a sealed-only step matches the preview list, not the substring in "unsealed"', () => {
   const ifs = readFileSync(
-    join(import.meta.dirname, "..", ".github", "workflows", "ci.yml"),
+    join(import.meta.dirname, "..", ".github", "upstream-workflows", "ci.yml"),
     "utf8",
   ).match(/if: .*edit_accuracy_previews.*/g);
   assert.ok(ifs.length >= 3);

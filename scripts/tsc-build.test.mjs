@@ -1,3 +1,4 @@
+// Modified by Prism to test the archived upstream workflows.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -82,7 +83,7 @@ test("tsc-build.mjs emits JS without declarations when HF_SKIP_DTS=1 and emits b
 });
 
 test("runtime-only CI build jobs set HF_SKIP_DTS=1 while Build keeps full declarations", () => {
-  const ci = readFileSync(join(REPO_ROOT, ".github", "workflows", "ci.yml"), "utf8");
+  const ci = readFileSync(join(REPO_ROOT, ".github", "upstream-workflows", "ci.yml"), "utf8");
   for (const jobId of [
     "edit-accuracy-cli",
     "edit-accuracy-cli-base",

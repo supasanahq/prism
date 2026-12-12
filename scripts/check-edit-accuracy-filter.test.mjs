@@ -1,3 +1,4 @@
+// Modified by Prism to test the archived upstream workflows.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, posix } from "node:path";
@@ -10,7 +11,7 @@ import picomatch from "picomatch";
 const REPO = fileURLToPath(new URL("..", import.meta.url));
 const read = (path) => readFileSync(join(REPO, path), "utf8");
 const isFile = (path) => existsSync(join(REPO, path)) && statSync(join(REPO, path)).isFile();
-const ci = read(".github/workflows/ci.yml");
+const ci = read(".github/upstream-workflows/ci.yml");
 const BENCH = "packages/studio/tests/e2e/edit-accuracy";
 
 function job(name) {

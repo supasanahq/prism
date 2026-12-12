@@ -1,0 +1,82 @@
+[
+  {
+    "request": {
+      "id": "host-1",
+      "protocol": 1,
+      "op": "hello",
+      "params": {
+        "versions": [2, 1]
+      }
+    },
+    "expected": {
+      "type": "result",
+      "selected": 1
+    }
+  },
+  {
+    "request": {
+      "id": "host-2",
+      "protocol": 1,
+      "op": "hello",
+      "params": {
+        "versions": [2]
+      }
+    },
+    "expected": {
+      "type": "error",
+      "code": "incompatible_protocol"
+    }
+  },
+  {
+    "request": {
+      "id": "host-3",
+      "protocol": 2,
+      "op": "hello",
+      "params": {
+        "versions": [1]
+      }
+    },
+    "expected": {
+      "type": "error",
+      "code": "incompatible_protocol"
+    }
+  },
+  {
+    "request": {
+      "id": "host-4",
+      "protocol": 1,
+      "op": "capabilities",
+      "params": {}
+    },
+    "expected": {
+      "type": "result",
+      "progress": [0, 100]
+    }
+  },
+  {
+    "request": {
+      "id": "host-5",
+      "protocol": 1,
+      "op": "constructor",
+      "params": {}
+    },
+    "expected": {
+      "type": "error",
+      "code": "unknown_operation"
+    }
+  },
+  {
+    "request": {
+      "id": "host-6",
+      "protocol": 1,
+      "op": "capabilities",
+      "params": {
+        "upload": true
+      }
+    },
+    "expected": {
+      "type": "error",
+      "code": "invalid_params"
+    }
+  }
+]

@@ -1,3 +1,4 @@
+// Modified by Prism to test the archived upstream workflows.
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import {
@@ -375,7 +376,7 @@ test("dispatch rejection fails publication and still cleans up the staging branc
 });
 
 const regressionWorkflow = parse(
-  readFileSync(new URL("../.github/workflows/regression.yml", import.meta.url), "utf8"),
+  readFileSync(new URL("../.github/upstream-workflows/regression.yml", import.meta.url), "utf8"),
 );
 const summary = regressionWorkflow.jobs.regression.steps.find(
   (step) => step.name === "Check results",

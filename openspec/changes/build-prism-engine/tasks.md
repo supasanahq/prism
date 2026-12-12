@@ -2,11 +2,11 @@
 
 ## 1. Establish a maintainable fork and runtime
 
-- [ ] 1.1 Record the Prism upstream merge base, read the repo and Studio instructions, audit the build and capture a passing or triaged clean baseline using the fork's documented Bun build and tests.
-- [ ] 1.2 Isolate inherited publishing, registry, release, telemetry and vendor workflows. Verify a dry run can only target Prism-controlled destinations and public CI receives no private credentials.
-- [ ] 1.3 Create the modification log, license inventory and sync runbook. Inspect a packed artifact for Apache terms, changes, attributions and redistributable assets, models, fonts and codecs.
-- [ ] 1.4 Define runtime protocol negotiation, operation descriptors, progress and structured errors. Test supported and incompatible versions against the same fixtures for host consumers.
-- [ ] 1.5 Implement opt-in setup, component discovery and removal in the CLI with integrity checks and rollback. Test a clean home, interrupted upgrade, offline start and no global skills writes. Document setup and platform limits.
+- [x] 1.1 Record the Prism upstream merge base, read the repo and Studio instructions, audit the build and capture a passing or triaged clean baseline using the fork's documented Bun build and tests.
+- [x] 1.2 Isolate inherited publishing, registry, release, telemetry and vendor workflows. Verify a dry run can only target Prism-controlled destinations and public CI receives no private credentials.
+- [x] 1.3 Create the modification log, license inventory and sync runbook. Inspect a packed artifact for Apache terms, changes, attributions and redistributable assets, models, fonts and codecs.
+- [x] 1.4 Define runtime protocol negotiation, operation descriptors, progress and structured errors. Test supported and incompatible versions against the same fixtures for host consumers.
+- [x] 1.5 Implement opt-in setup, component discovery and removal in the CLI with integrity checks and rollback. Test a clean home, interrupted upgrade, offline start and no global skills writes. Document setup and platform limits.
 - [ ] 1.6 Isolate the renderer from credentials, external requests and arbitrary host paths. Verify restricted imports, SVG, symlinks, archive limits, cancellation and offline operation with monitored fixtures.
 
 ## 2. Create the first editable project

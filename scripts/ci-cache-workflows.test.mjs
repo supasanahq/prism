@@ -1,3 +1,4 @@
+// Modified by Prism to test the archived upstream workflows.
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -6,7 +7,7 @@ import { parse } from "yaml";
 import { PREREQ_PHASES, runPrereqPhases } from "../packages/core/scripts/build-prereqs.mjs";
 
 const root = join(import.meta.dirname, "..");
-const workflowsDir = join(root, ".github", "workflows");
+const workflowsDir = join(root, ".github", "upstream-workflows");
 const load = (path) => parse(readFileSync(path, "utf8"));
 const workflows = readdirSync(workflowsDir)
   .filter((file) => /\.ya?ml$/.test(file))

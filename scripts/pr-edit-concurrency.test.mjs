@@ -1,10 +1,11 @@
+// Modified by Prism to test the archived upstream workflows.
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { parse } from "yaml";
 
-const workflowsDir = join(import.meta.dirname, "..", ".github", "workflows");
+const workflowsDir = join(import.meta.dirname, "..", ".github", "upstream-workflows");
 const workflows = readdirSync(workflowsDir)
   .filter((file) => file.endsWith(".yml"))
   .map((file) => ({ file, config: parse(readFileSync(join(workflowsDir, file), "utf8")) }));

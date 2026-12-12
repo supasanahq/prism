@@ -1,3 +1,4 @@
+// Modified by Prism to test the archived upstream workflows.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -152,7 +153,7 @@ test("every Windows test step runs under this script", () => {
     "..",
     "..",
     ".github",
-    "workflows",
+    "upstream-workflows",
     "windows-render.yml",
   );
   const steps = Object.values(parse(readFileSync(workflow, "utf8")).jobs).flatMap(

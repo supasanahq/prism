@@ -1,0 +1,11 @@
+# Prism changes
+
+Base revision `a913c607838a90da648a1f3051438d48c3d5a9bd` of [HyperFrames](https://github.com/heygen-com/hyperframes).
+
+- Preserved upstream CI definitions as inactive references. Marked the modified workflow readers in the upstream test suite.
+- Added a separate Prism distribution, a read-only check workflow and a local agent protocol. Excluded the upstream CLI, Studio application, account integrations and skill installers from this package.
+- Added verified offline setup, activation, rollback and removal. Hosts can verify the installed runtime against their own catalog before launching it. Added staged asset validation and a public contract fixture.
+- Moved the upstream landing page to UPSTREAM.md and redirected the upstream skill list check.
+- Kept the predecessor's Apache license and credits in the source fork. This package includes the license, attribution and distribution inventory.
+
+Each subsequent upstream sync requires a revision entry with the changed files, behavior and verification record.

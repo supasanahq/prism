@@ -1,3 +1,4 @@
+// Modified by Prism to test the archived upstream workflows.
 import { strict as assert } from "node:assert";
 import { spawnSync } from "node:child_process";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -895,7 +896,7 @@ test("an unreadable comments file fails closed", () => {
 
 test("a comment event never runs the PR's code and re-checks only for the PR's own author", () => {
   const { jobs, on } = parse(
-    readFileSync(new URL("../.github/workflows/pr-captures.yml", import.meta.url), "utf8"),
+    readFileSync(new URL("../.github/upstream-workflows/pr-captures.yml", import.meta.url), "utf8"),
   );
   assert.deepEqual(on.issue_comment.types, ["created", "edited", "deleted"]);
   assert.match(jobs.captures.if, /github\.event_name != 'issue_comment'/);
@@ -912,7 +913,9 @@ test("a comment event never runs the PR's code and re-checks only for the PR's o
 });
 
 const capturesWorkflow = () =>
-  parse(readFileSync(new URL("../.github/workflows/pr-captures.yml", import.meta.url), "utf8"));
+  parse(
+    readFileSync(new URL("../.github/upstream-workflows/pr-captures.yml", import.meta.url), "utf8"),
+  );
 
 test("a comment run whose job is skipped joins no shared group, so it cannot cancel the author's re-check", () => {
   const { concurrency, jobs } = capturesWorkflow();

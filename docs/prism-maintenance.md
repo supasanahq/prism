@@ -1,0 +1,16 @@
+# Maintaining Prism
+
+The release entry point is `runtime/`. The upstream monorepo stays available for development. Its CLI, skill installers, hosted catalog, telemetry clients, credentials and publishing scripts are outside the Prism distribution. Do not execute legacy release commands. Current releases use a local archive check only.
+
+## Update procedure
+
+1. Confirm `origin` is the Prism fork and `upstream` is heygen-com/hyperframes. Fetch both and record the current merge base with `git merge-base HEAD upstream/main`. Start review from the freshly fetched fork main. Read the upstream diff before merging.
+2. Keep the upstream workflow corpus in `.github/upstream-workflows/`. Check new or relocated workflows, hooks, package scripts, optional downloads, telemetry, executable inputs, secrets and publication targets before committing an upstream sync. Retain the single read-only Prism workflow in the active directory. No inherited jobs may be enabled. Review all conflicts against the recorded upstream baseline.
+3. For each changed upstream source include a prominent file notice and add an entry in `runtime/CHANGES.md`. Record the reviewed upstream SHA, any altered behavior and release compatibility. Check the Apache license, attribution, third-party terms, native dependencies, assets, fonts, codecs and model rights in the proposed artifact. Preserve the full upstream credit file in source.
+4. Use the pinned Bun version from package.json, a frozen workspace install and the build and test commands in CLAUDE.md. Keep external telemetry disabled. Verify the isolated protocol, offline fixture, upgrade and rollback before accepting the new pin. Compare failures with the clean upstream baseline. Check the existing projects against the new runtime and inspect exports and logs.
+5. On Node 22.19 or newer run `node --test runtime/tests/*.test.mjs` and `node runtime/tools/check-package.mjs` from the checkout. The latter packs with scripts disabled, inspects the archive against the approved file inventory and exercises its entry point in a temporary home. It emits a hash and candidate target and never uploads. Reject any extra file, wrong destination or missing notice. Record verified hashes and signed component manifests independently before a release.
+6. If compatibility, offline guarantees or review fails, keep the previous verified release selected. Revert the sync on a review branch, preserve user documents and replay the fixture. A workflow or package dry run does not authorize distribution.
+
+To stage the reviewed local runtime, run `node runtime/tools/check-package.mjs --stage NEW_DIRECTORY`. The output directory must be new. The command exercises the packed runtime's component plan, installation, discovery and removal in an isolated home. Its `component_sha256` covers the exact manifest bytes. Use that digest through an independent trusted channel. The archive hash covers the separate npm tarball. Staging neither signs nor publishes the component.
+
+[GitHub workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) defines the active directory and the token permissions. Prism uses a read-only token and checkout without persisted credentials.
