@@ -14,13 +14,18 @@ export class RenderError extends Error {
 
 // Only host-selected components may be executed. Never accept these settings
 // as fields in a creative document, command payload, or asset manifest.
-async function verifyBrowser(browser, signal) {
-  if (!browser || !isAbsolute(browser.path) || !/^[a-f0-9]{64}$/.test(browser.sha256))
-    throw new RenderError("browser_missing");
-  if (!(await lstat(browser.path)).isFile()) throw new RenderError("unsafe_browser");
+export async function verifyExecutable(browser, signal, name = "browser") {
+  if (
+    !browser ||
+    typeof browser.path !== "string" ||
+    !isAbsolute(browser.path) ||
+    !/^[a-f0-9]{64}$/.test(browser.sha256)
+  )
+    throw new RenderError(name + "_missing");
+  if (!(await lstat(browser.path)).isFile()) throw new RenderError("unsafe_" + name);
   const hash = createHash("sha256");
   for await (const chunk of createReadStream(browser.path, { signal })) hash.update(chunk);
-  if (hash.digest("hex") !== browser.sha256) throw new RenderError("browser_changed");
+  if (hash.digest("hex") !== browser.sha256) throw new RenderError(name + "_changed");
 }
 
 const mediaTypes = new Map([
@@ -57,7 +62,7 @@ export async function withOfflinePage({ workspace, assets, browser, signal }, co
     workspace,
     assets,
     async ({ stage, files, env }) => {
-      await verifyBrowser(browser, signal);
+      await verifyExecutable(browser, signal);
       if (process.env.PUPPETEER_DANGEROUS_NO_SANDBOX === "true")
         throw new RenderError("isolation_unavailable");
       const session = await puppeteer.launch({
