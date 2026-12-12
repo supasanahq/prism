@@ -124,6 +124,27 @@ function add(path, data, executable = false) {
 add("bin/prism.mjs", bundled.outputFiles[0].contents, true);
 add("bin/core.js", core);
 add("bin/pins.json", json(pins));
+for (const [entry, platform, target, name] of [
+  ["reviewer/entry.mjs", "node", "node22", "reviewer.mjs"],
+  ["reviewer/app.mjs", "browser", "es2022", "review.js"],
+]) {
+  const result = await build({
+    absWorkingDir: root,
+    entryPoints: [entry],
+    bundle: true,
+    format: "esm",
+    platform,
+    target,
+    metafile: true,
+    write: false,
+    legalComments: "eof",
+  });
+  assert(Object.keys(result.metafile.inputs).every((i) => !i.includes("node_modules/")));
+  assert(!result.outputFiles[0].text.includes("/Users/"));
+  add("bin/" + name, result.outputFiles[0].contents);
+}
+for (const name of ["review.html", "review.css"])
+  add("bin/" + name, readFileSync(join(root, "reviewer", name)));
 for (const file of ["NOTICE", "LICENSE", "CHANGES.md"])
   add(file, readFileSync(join(root, "runtime", file)));
 add(

@@ -40,6 +40,6 @@
 
 - [x] 5.1 Extend local checks to images, duration, streams, format, silence, clipping, subtitle timing, contrast, safe areas and font readiness. Test seeded problems with measured tolerances.
 - [x] 5.2 Add reference comparisons, protected-region diffs and timestamped contact sheets. Verify a damaged label yields the expected region and frame without uploading.
-- [ ] 5.3 Adapt the fork's preview into a Prism-branded local reviewer with scrubbing, layer selection, comparison and feedback export. Test session isolation, closure, keyboard controls, visible focus, contrast and reduced motion.
-- [ ] 5.4 Document review handoff and demonstrate comparing two revisions and exporting frame feedback offline without changing the source.
+- [x] 5.3 Adapt the fork's preview into a Prism-branded local reviewer with scrubbing, layer selection, comparison and feedback export. Test session isolation, closure, keyboard controls, visible focus, contrast and reduced motion.
+- [x] 5.4 Document review handoff and demonstrate comparing two revisions and exporting frame feedback offline without changing the source.
 - [ ] 5.5 Build, test and inspect a packed release for supported platforms, notices, provenance and integrity. Prove an interrupted install rolls back and publish verified artifacts and compatibility notes through the authorized release flow.

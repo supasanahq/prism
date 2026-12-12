@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Prism by Halleyfy · Review</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg
+          aria-hidden="true"
+          width="32"
+          height="32"
+          viewBox="0 0 32 32"
+          fill="none"
+          stroke-width="2.4"
+          stroke-linejoin="round"
+        >
+          <path stroke="#3de0ff" d="M15 3 2 26h12L25 8" />
+          <path stroke="#ff6fb1" d="m15 3 14 23H18L10 12" /></svg
+        ><strong>Prism</strong><span>by Halleyfy</span>
+      </div>
+      <div id="project"></div>
+      <div class="end">
+        <span class="local">Local review</span><button id="finish" disabled>Finish review</button>
+      </div>
+    </header>
+    <p id="status" role="status">Opening the approved media…</p>
+    <main hidden>
+      <section class="viewer" aria-label="Preview">
+        <div class="tools">
+          <div id="versions" role="group" aria-label="Revision"></div>
+          <button id="compare" aria-pressed="false" hidden>Compare</button>
+        </div>
+        <div id="stage"></div>
+        <div class="transport">
+          <label class="sr" for="seek">Frame</label
+          ><input id="seek" type="range" min="0" step="1" value="0" />
+          <div class="controls">
+            <button id="play" aria-label="Play" title="Play or pause (space)">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M5 2l13 8L5 18Z" />
+              </svg>
+            </button>
+            <button id="back" aria-label="Previous frame" title="Previous frame (left arrow)">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor">
+                <path d="M3 3h2v12H3zm12 0L6 9l9 6z" />
+              </svg>
+            </button>
+            <button id="next" aria-label="Next frame" title="Next frame (right arrow)">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor">
+                <path d="M13 3h2v12h-2zM3 3l9 6-9 6z" />
+              </svg>
+            </button>
+            <output id="time" for="seek"></output>
+            <span id="format"></span>
+            <button id="audio" aria-pressed="false">Sound off</button>
+          </div>
+        </div>
+      </section>
+      <aside aria-label="Feedback">
+        <div class="heading">
+          <h1>Frame notes</h1>
+          <span id="frame"></span>
+        </div>
+        <form>
+          <label for="layer">Layer</label
+          ><select id="layer"></select>
+          <label for="comment">Comment</label>
+          <textarea
+            id="comment"
+            rows="4"
+            maxlength="1000"
+            required
+            placeholder="What should change here?"
+          ></textarea>
+          <div class="actions">
+            <span id="anchor"></span><button class="primary" type="submit">Add note</button>
+          </div>
+        </form>
+        <div class="heading">
+          <h2 id="count">Notes</h2>
+          <button class="link" id="export" disabled>Export JSON</button>
+        </div>
+        <ol id="notes"></ol>
+        <p class="hint">
+          Finish to return notes to your agent. Only the agent can change the project.
+        </p>
+      </aside>
+    </main>
+  </body>
+</html>
