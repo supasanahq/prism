@@ -217,7 +217,43 @@ export function validateDocument(doc) {
           at + ".asset",
           "Use an image or video layer for a media asset.",
         );
-      if (layer.mask) reference(layer.mask, image, at + ".mask");
+      if (layer.mask) {
+        reference(layer.mask, image, at + ".mask");
+        requireField(
+          layer.kind === "image",
+          "invalid_mask",
+          at + ".mask",
+          "Supply a mask on a still image.",
+        );
+      }
+      requireField(
+        !layer.gradient || layer.kind === "rect",
+        "invalid_layer",
+        at + ".gradient",
+        "Use a rectangle for a gradient.",
+      );
+      requireField(
+        !layer.reflection || layer.kind === "image",
+        "invalid_layer",
+        at + ".reflection",
+        "Reflect only a still image.",
+      );
+      if (layer.kind === "image" && layer.locked)
+        requireField(
+          (!layer.blend || layer.blend === "normal") &&
+            (layer.opacity ?? 1) === 1 &&
+            !layer.keys?.some((k) => k.property === "opacity" && k.value !== 1),
+          "locked_layer",
+          at,
+          "Keep protected images fully opaque with normal blending. Apply effects behind the image.",
+        );
+      if (layer.tracking !== undefined || layer.minFontSize !== undefined)
+        requireField(
+          layer.kind === "text" && (!layer.minFontSize || layer.minFontSize <= layer.fontSize),
+          "invalid_type",
+          at,
+          "Use text with a minimum size no greater than the authored size.",
+        );
       if (layer.kind === "text") {
         reference(layer.font, /\.(woff2|ttf|otf)$/, at + ".font");
         requireField(layer.text && layer.fontSize, "invalid_type", at, "Supply text and fontSize.");

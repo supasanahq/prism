@@ -6,6 +6,7 @@ import { projectOperation } from "../runtime/src/project.mjs";
 import { DocumentError, canonical } from "../runtime/src/document.mjs";
 import { AssetError, withStagedAssets } from "../runtime/src/stage.mjs";
 import { inspectPhoto, editPhoto, digest } from "./photo.mjs";
+import { component, segment } from "./optional.mjs";
 import { check } from "./geometry.mjs";
 
 const input = { base: "sha256", asset: "project raster ID" };
@@ -36,6 +37,17 @@ const operations = {
     segmentation: [],
   },
 };
+operations["image.cutout"] = {
+  ...localOperation({ ...input, subject: "portrait | product" }, "draft-alpha-mask", true),
+  segmentation: component === "image" ? [] : [component],
+  available: component !== "image",
+  requires: ["matching subject weights"],
+  formats: ["png"],
+};
+if (component !== "image") {
+  delete operations["image.inspect"];
+  delete operations["image.edit"];
+}
 const controller = new AbortController();
 process.once("SIGTERM", () => controller.abort());
 process.once("SIGINT", () => controller.abort());
@@ -76,6 +88,20 @@ async function publish(workspace, name, bytes, signal) {
 }
 
 async function photo({ op, params }, signal) {
+  if (op === "image.cutout") {
+    check(
+      ["product", "portrait"].includes(params.subject),
+      "subject",
+      "Choose portrait or product or supply an approved alpha mask.",
+      "unsupported_subject",
+    );
+    check(
+      component === "image" || params.subject === component,
+      "subject",
+      "Supply an approved alpha mask or install the matching model. Remote segmentation requires a separate authorized quote.",
+      "unsupported_subject",
+    );
+  }
   const workspace = await realpath(process.cwd());
   const { revision, document } = await projectOperation(workspace, "project.inspect", {});
   check(revision === params.base, "base", "Inspect the current revision.", "stale_revision");
@@ -114,6 +140,17 @@ async function photo({ op, params }, signal) {
       );
       const source = { revision, asset: params.asset, source_sha256: files[0].sha256 };
       if (op === "image.inspect") return { ...source, ...(await inspectPhoto(bytes)) };
+      if (op === "image.cutout") {
+        const { output, report } = await segment(bytes, params.subject, signal);
+        const recipe_sha256 = digest(canonical({ ...params, model: report.model_sha256 }));
+        const path = await publish(
+          workspace,
+          params.asset + "-mask-" + recipe_sha256 + ".png",
+          output,
+          signal,
+        );
+        return { ...source, recipe_sha256, path, ...report };
+      }
       const { bytes: output, report } = await editPhoto(bytes, params.recipe, mask);
       const recipe_sha256 = digest(canonical(params));
       const path = await publish(
@@ -137,7 +174,7 @@ async function handle(request) {
     for await (const event of dispatch(request)) {
       if (event.type === "result") {
         event.data.operations = operations;
-        event.data.component = "image";
+        event.data.component = component;
       }
       await send(event);
     }

@@ -38,6 +38,7 @@ export function layout(doc, output) {
       return {
         ...layer,
         box: mapped,
+        focal: doc.assets.find((asset) => asset.id === layer.asset)?.focal,
         fontSize: variant?.fontSize ?? (layer.fontSize ? layer.fontSize * factor : undefined),
         factor: variant ? 1 : factor,
         transition: scene.transition,
@@ -57,8 +58,7 @@ export function compile(doc, outputId) {
     { canvas } = doc;
   if (width * height > 16777216) throw new RenderError("canvas_limit");
   const layers = layout(doc, output);
-  if (layers.some((layer) => layer.kind === "video" || layer.mask))
-    throw new RenderError("unsupported_layer");
+  if (layers.some((layer) => layer.kind === "video")) throw new RenderError("unsupported_layer");
   const items = layers.map((layer, index) => {
     const { x, y, width, height } = layer.box;
     const duration = time(canvas, layer.end - layer.start);
@@ -154,22 +154,91 @@ export async function withComposition(
       const fonts = await resolveFonts(context, document);
       for (const layer of layers) {
         const src = layer.kind === "image" ? await asset(layer.asset) : undefined;
+        const mask = layer.mask ? await asset(layer.mask) : undefined;
         const font = fonts.get(layer.font);
         const overflow = await page.evaluate(
-          async ({ layer, src, font }) => {
+          async ({ layer, src, font, mask }) => {
             const el = window.document.getElementById("layer-" + layer.id);
+            const clip = el.parentElement;
+            clip.style.mixBlendMode = layer.blend ?? "normal";
+            if (layer.shadow) {
+              const { x, y, blur, color } = layer.shadow;
+              el.style.filter =
+                "drop-shadow(" +
+                x * layer.factor +
+                "px " +
+                y * layer.factor +
+                "px " +
+                blur * layer.factor +
+                "px " +
+                color +
+                ")";
+            }
             if (layer.kind === "image") {
-              const image = window.document.createElement("img");
-              Object.assign(image.style, {
-                width: "100%",
-                height: "100%",
-                display: "block",
-                objectFit: layer.fit === "stretch" ? "fill" : (layer.fit ?? "contain"),
-              });
+              const image = new Image();
               image.src = src;
-              el.append(image);
               await image.decode();
-            } else if (layer.kind === "rect") el.style.background = layer.fill;
+              const w = image.naturalWidth,
+                h = image.naturalHeight;
+              const { width, height } = layer.box;
+              const fit = layer.fit ?? "contain";
+              const scale =
+                fit === "cover" ? Math.max(width / w, height / h) : Math.min(width / w, height / h);
+              const sw = fit === "stretch" ? width : w * scale,
+                sh = fit === "stretch" ? height : h * scale;
+              // Center the point of interest, clamping at the last available edge.
+              const position = (box, size, focal = 0.5) =>
+                size <= box
+                  ? (box - size) / 2
+                  : Math.min(0, Math.max(box - size, box / 2 - size * focal));
+              Object.assign(image.style, {
+                position: "absolute",
+                width: sw + "px",
+                height: sh + "px",
+                left: position(width, sw, layer.focal?.x) + "px",
+                top: position(height, sh, layer.focal?.y) + "px",
+              });
+              if (mask) {
+                const alpha = new Image();
+                alpha.src = mask;
+                await alpha.decode();
+                if (alpha.naturalWidth !== w || alpha.naturalHeight !== h) return "mask_dimensions";
+                Object.assign(image.style, {
+                  maskImage: 'url("' + mask + '")',
+                  maskSize: "100% 100%",
+                  maskMode: "alpha",
+                  maskRepeat: "no-repeat",
+                });
+              }
+              const surface = window.document.createElement("div");
+              Object.assign(surface.style, {
+                position: "absolute",
+                inset: "0",
+                overflow: "hidden",
+              });
+              surface.append(image);
+              el.append(surface);
+              if (layer.reflection) {
+                const { opacity, fade, gap } = layer.reflection;
+                const mirror = surface.cloneNode(true);
+                Object.assign(mirror.style, {
+                  transform: "translateY(calc(100% + " + gap * layer.factor + "px)) scaleY(-1)",
+                  opacity: String(opacity),
+                  maskImage: "linear-gradient(to top, black, transparent " + fade * 100 + "%)",
+                });
+                el.prepend(mirror);
+                await mirror.firstChild.decode();
+              }
+            } else if (layer.kind === "rect")
+              el.style.background = layer.gradient
+                ? "linear-gradient(" +
+                  layer.gradient.angle +
+                  "deg, " +
+                  layer.fill +
+                  ", " +
+                  layer.gradient.to +
+                  ")"
+                : layer.fill;
             else if (layer.kind === "text") {
               Object.assign(el.style, {
                 fontFamily: font,
@@ -177,6 +246,8 @@ export async function withComposition(
                 lineHeight: String(layer.lineHeight ?? 1.1),
                 textAlign: layer.align ?? "start",
                 whiteSpace: "pre-wrap",
+                letterSpacing: (layer.tracking ?? 0) + "em",
+                textWrap: "balance",
                 overflowWrap: "anywhere",
                 color: layer.fill,
               });
@@ -184,19 +255,33 @@ export async function withComposition(
               content.textContent = layer.text;
               el.append(content);
               await window.document.fonts.ready;
-              return (
-                el.scrollWidth > el.clientWidth + 1 ||
-                el.scrollHeight > el.clientHeight + 1 ||
-                (layer.maxLines &&
-                  content.getBoundingClientRect().height >
-                    layer.maxLines * (layer.lineHeight ?? 1.1) * layer.fontSize + 1)
-              );
+              const fits = (n) => {
+                el.style.fontSize = n + "px";
+                return (
+                  el.scrollWidth <= el.clientWidth + 1 &&
+                  el.scrollHeight <= el.clientHeight + 1 &&
+                  (!layer.maxLines ||
+                    content.getBoundingClientRect().height <=
+                      layer.maxLines * (layer.lineHeight ?? 1.1) * n + 1)
+                );
+              };
+              if (!fits(layer.fontSize)) {
+                let lo = layer.minFontSize,
+                  hi = Math.floor(layer.fontSize);
+                if (!lo || lo > hi || !fits(lo)) return "text_overflow";
+                while (hi - lo >= 1) {
+                  const mid = Math.ceil((hi + lo) / 2);
+                  if (fits(mid)) lo = mid;
+                  else hi = mid - 1;
+                }
+                fits(lo);
+              }
             }
             return false;
           },
-          { layer, src, font },
+          { layer, src, font, mask },
         );
-        if (overflow) throw new RenderError("text_overflow:" + layer.id);
+        if (overflow) throw new RenderError(overflow + ":" + layer.id);
       }
       // CDP runs only the pinned fork runtime. No project script tags or eval strings.
       await page.evaluate(code.toString("utf8"));

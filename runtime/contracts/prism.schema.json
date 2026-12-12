@@ -269,6 +269,51 @@
         "id": {
           "$ref": "#/$defs/id"
         },
+        "blend": {
+          "enum": [
+            "normal",
+            "multiply",
+            "screen",
+            "overlay",
+            "darken",
+            "lighten",
+            "soft-light",
+            "hard-light",
+            "difference"
+          ]
+        },
+        "gradient": {
+          "type": "object",
+          "properties": {
+            "angle": { "type": "number", "minimum": -360, "maximum": 360 },
+            "to": { "$ref": "#/$defs/color" }
+          },
+          "required": ["angle", "to"],
+          "additionalProperties": false
+        },
+        "shadow": {
+          "type": "object",
+          "properties": {
+            "x": { "type": "number", "minimum": -1024, "maximum": 1024 },
+            "y": { "type": "number", "minimum": -1024, "maximum": 1024 },
+            "blur": { "type": "number", "minimum": 0, "maximum": 200 },
+            "color": { "$ref": "#/$defs/color" }
+          },
+          "required": ["x", "y", "blur", "color"],
+          "additionalProperties": false
+        },
+        "reflection": {
+          "type": "object",
+          "properties": {
+            "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+            "gap": { "type": "number", "minimum": 0, "maximum": 1024 },
+            "fade": { "type": "number", "minimum": 0.01, "maximum": 1 }
+          },
+          "required": ["opacity", "gap", "fade"],
+          "additionalProperties": false
+        },
+        "tracking": { "type": "number", "minimum": -0.15, "maximum": 1 },
+        "minFontSize": { "type": "number", "minimum": 1, "maximum": 1024 },
         "kind": {
           "enum": ["rect", "image", "video", "text"]
         },

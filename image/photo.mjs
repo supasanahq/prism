@@ -15,7 +15,7 @@ async function pixels(op) {
   return { data, width, height };
 }
 
-async function decode(bytes, field = "asset") {
+export async function decode(bytes, field = "asset") {
   check(
     Buffer.isBuffer(bytes) &&
       bytes.length <= 64 * 1024 * 1024 &&

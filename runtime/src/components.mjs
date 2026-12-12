@@ -171,7 +171,7 @@ async function inspect(dir, name, id, full = false) {
 
 // Hosts supply pins from their own release catalog, never from project input.
 export async function verifiedRuntime(pins, component = "runtime") {
-  requireValue(["runtime", "renderer", "image"].includes(component));
+  requireValue(["runtime", "renderer", "image", "portrait", "product"].includes(component));
   const dir = await root(component);
   const current = dir && (await readState(dir));
   requireValue(current?.active, component + "_missing");

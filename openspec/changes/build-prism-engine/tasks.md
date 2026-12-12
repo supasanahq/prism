@@ -22,8 +22,8 @@
 
 - [x] 3.1 Add orientation, metadata, color, dimension and alpha inspection plus crop, resize, mirror, rotate and perspective transforms. Test oriented inputs, invalid bounds and source immutability.
 - [x] 3.2 Implement exposure, contrast, saturation, temperature, blur, sharpen, grain and vignette. Compare a pinned color fixture and repeat seeded effects.
-- [ ] 3.3 Implement masks, opacity, blends, gradients, shadows, reflections, SVG, typography and locked layers. Test protected label pixels after an edit behind the product.
-- [ ] 3.4 Add supplied alpha masks and optional portrait and product cutouts. Document model setup, rights and limitations. Verify bottle and portrait fixtures, missing weights and unsupported subjects.
+- [x] 3.3 Implement masks, opacity, blends, gradients, shadows, reflections, SVG, typography and locked layers. Test protected label pixels after an edit behind the product.
+- [x] 3.4 Add supplied alpha masks and optional portrait and product cutouts. Document model setup, rights and limitations. Verify bottle and portrait fixtures, missing weights and unsupported subjects.
 - [x] 3.5 Expose PNG, JPEG and WebP export controls, privacy defaults and output quality. Verify dimensions, transparent edges, matte behavior and metadata stripping on decoded files.
 - [ ] 3.6 Add reusable poster, banner, thumbnail, carousel and mockup templates with responsive slots. Document example commands and test long translations, focal crops, safe areas and output collisions.
 
