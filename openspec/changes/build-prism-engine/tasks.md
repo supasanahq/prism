@@ -16,7 +16,7 @@
 - [x] 2.3 Implement init, inspect, edit, validate and revision restore through the runtime and CLI. Test atomic writes, stale revision refusal and recovery of an original.
 - [x] 2.4 Compile the constrained scene tree to the fork's seekable HTML runtime with pinned fonts and deterministic clocks. Run static lint and browser checks on valid and deliberately broken fixtures.
 - [x] 2.5 Render a first PNG and matching short MP4 locally through the same frame adapter. Compare a lossless still to the named pre-encode frame and verify no visible vendor overlays.
-- [ ] 2.6 Add separately trusted local HTML and script import with declared slots and source preservation. Test unsupported isolation, unsafe input rejection and safe round-trip. Document both authoring modes.
+- [x] 2.6 Add separately trusted local HTML and script import with declared slots and source preservation. Test unsupported isolation, unsafe input rejection and safe round-trip. Document both authoring modes.
 
 ## 3. Complete local image editing and design
 
