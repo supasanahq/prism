@@ -194,6 +194,13 @@ export function validateDocument(doc) {
   for (const [i, output] of doc.outputs.entries()) {
     const path = "$.outputs[" + i + "]";
     const still = ["png", "jpeg", "webp"].includes(output.format);
+    if (output.alpha)
+      requireField(
+        ["webm", "png", "webp"].includes(output.format),
+        "unsupported_alpha",
+        path + ".alpha",
+        "Use WebM for transparent motion.",
+      );
     const subtitle = output.subtitles;
     if (subtitle && subtitle.mode !== "none") {
       requireField(

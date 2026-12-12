@@ -67,3 +67,9 @@ The output below requests audio, speech ducking, a verified subtitle font and an
 ```
 
 Set caption fields id, text, locale, start and end. Optional voice references a matching narration track. Linked cues must fit the declared and decoded voice. Use explicit line breaks for localized phrases. Blank lines, overlapping cues in the same language and text overflow fail validation or preflight. Choose burn, sidecar, both or none. A still can burn the cue at its poster frame. The sidecar filename appends .vtt to the movie name. The receipt includes its digest and the number of selected cues.
+
+## Motion exports
+
+Use even dimensions for H.264 MP4 with optional AAC and VP9 WebM with optional Opus. Only WebM supports motion alpha here. Request alpha and use a transparent canvas. Some players display transparency as black. GIF is silent and palette based. Select audio "none" for a project with tracks. The ceiling is 50 fps and delays round to hundredths of a second. Use a PNG output with a named poster for an exact, lossless frame.
+
+Watch the capture and encoding progress messages. Cancellation stops the encoder and removes staging files. Use a new revision or output ID to keep both artifacts. A duplicate target fails by default. To replace a regular local file up to 512 MiB, pass its current 64-character lowercase SHA-256 as replace. The worker checks it again before renaming the verified file into place. A pre-existing sidecar must match the new cues. Use one writer per project, as filesystem checks cannot exclude an external writer racing the final rename.

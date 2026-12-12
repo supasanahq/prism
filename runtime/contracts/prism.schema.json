@@ -605,6 +605,7 @@
           "required": ["mode"],
           "additionalProperties": false
         },
+        "alpha": { "type": "boolean" },
         "audio": { "enum": ["none", "required", "auto"] },
         "locale": {
           "type": "string",

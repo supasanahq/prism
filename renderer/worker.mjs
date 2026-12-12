@@ -12,7 +12,7 @@ const tools = {};
 for (const [i, name] of ["browser", "ffmpeg", "ffprobe"].entries())
   tools[name] = { path: process.argv[i + 2], sha256: pins[name] };
 const corePath = new URL("./core.js", import.meta.url);
-const input = { base: "sha256", output: "output ID" };
+const input = { base: "sha256", output: "output ID", replace: "optional existing SHA-256" };
 const motionCapabilities = {
   timeline: ["trim", "split", "speed", "sequence", "crossfade", "video"],
   captions: ["WebVTT", "burn", "locale", "voice-sync"],
@@ -44,7 +44,12 @@ const operations = {
       "peakDb",
       "locale",
     ],
-    formats: ["mp4"],
+    formats: ["mp4", "webm", "gif"],
+    streams: {
+      mp4: { video: "h264", audio: "aac", alpha: false },
+      webm: { video: "vp9", audio: "opus", alpha: true },
+      gif: { video: "gif", audio: false, alpha: false },
+    },
     requires: ["browser", "ffmpeg", "ffprobe"],
   },
 };
@@ -93,6 +98,11 @@ async function handle(request) {
       corePath,
       coreSha256: pins.core,
       outputId: target.id,
+      replace: params.replace,
+      onEncoderStart: () =>
+        process.stdout.write(
+          JSON.stringify({ id, protocol, type: "progress", phase: "encoding", percent: 96 }) + "\n",
+        ),
       signal: controller.signal,
       onProgress: ({ phase, completed, total }) => {
         const percent = Math.floor((completed * 95) / total);

@@ -24,4 +24,8 @@ Base revision `a913c607838a90da648a1f3051438d48c3d5a9bd` of [HyperFrames](https:
 
 - Added responsive product layouts, approved foreground and mask handling, separate optional image segmentation candidates and renderer safe-area checks. The public package ships no model weights.
 
+## 0.1.0-dev.4
+
+- Added video splitting, timeline and camera animation, optional local sound mixing and timed captions. Added MP4, WebM and GIF output verification, cancellation and digest-guarded replacement. The renderer is still a separate optional component.
+
 Each subsequent upstream sync requires a revision entry with the changed files, behavior and verification record.
