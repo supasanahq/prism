@@ -17,10 +17,15 @@ import {
 import { DocumentError, documentHash, initialDocument, validateDocument } from "./document.mjs";
 import { AssetError, withStagedAssets } from "./stage.mjs";
 
+import { design } from "./templates.mjs";
 const MAX_DOC = 512 * 1024;
 const hashPattern = /^[0-9a-f]{64}$/;
 export const projectInputs = {
-  "project.init": { id: "optional ID", document: "optional Prism v1" },
+  "project.init": {
+    id: "optional ID",
+    document: "optional Prism v1",
+    template: "optional product design with assets, font, logo, product and headlines",
+  },
   "project.validate": { document: "optional Prism v1" },
   "project.inspect": {},
   "project.edit": { base: "sha256", edits: "array<{id,set}>" },
@@ -303,14 +308,16 @@ async function transact(root, op, params) {
         "Inspect the existing project or choose an empty directory.",
       );
       check(
-        !(Object.hasOwn(params, "id") && Object.hasOwn(params, "document")),
+        Object.keys(params).length <= 1,
         "invalid_params",
         "params",
-        "Choose an ID or a complete document.",
+        "Choose an ID, a template brief or a complete document.",
       );
-      next = Object.hasOwn(params, "document")
-        ? validateDocument(params.document)
-        : initialDocument(params.id);
+      next = Object.hasOwn(params, "template")
+        ? design(params.template)
+        : Object.hasOwn(params, "document")
+          ? validateDocument(params.document)
+          : initialDocument(params.id);
     } else {
       prior = await read(path);
       check(

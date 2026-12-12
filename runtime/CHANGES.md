@@ -22,4 +22,6 @@ Base revision `a913c607838a90da648a1f3051438d48c3d5a9bd` of [HyperFrames](https:
 
 - Added verification of the optional local image component. The separate development candidate uses Sharp with a fixed native binding and version inventory on macOS arm64. The runtime package contains no native binaries.
 
+- Added responsive product layouts, approved foreground and mask handling, separate optional image segmentation candidates and renderer safe-area checks. The public package ships no model weights.
+
 Each subsequent upstream sync requires a revision entry with the changed files, behavior and verification record.

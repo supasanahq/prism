@@ -96,7 +96,7 @@ async function handle(request) {
       failure(
         id,
         code,
-        error.field ?? (code === "text_overflow" ? "layer." + layer : "output"),
+        error.field ?? (layer ? "layer." + layer : "output"),
         "Prism could not render the selected output.",
         "Check the selected output, local tools and authorized project assets.",
       ),

@@ -52,3 +52,17 @@ Based on `260a3c6eabc7aee9634c5225d6cfaa74ebca1d24`. Five renderer tests passed 
 All eight [image tests](../../../docs/prism-image.md) passed with optional workers enabled. Verified public evaluation weights against the two recorded SHA-256 pins in temporary storage. The synthetic product and public-domain photographic portrait returned center alpha 255 and both corner samples 0. The photographic face sample was above 220. The output mask digests were `99c4cda4353faf617dfcd0bd31d9d4cc368a4767a85e5d20bf4af3ee3a437596` and `eddd58dc1b205741368f0df34f52a2b8c1229ac76ba0f3b3305a93df055a399f`. An earlier illustrated avatar missed the 220 threshold and remains an unsupported input. No blanket accuracy claim. Missing weights, unsupported subjects and a product request on a portrait worker produced no artifacts.
 
 Initial development manifests for the standalone image, product and portrait workers were `02c9b5f02b56fffd0a99dce86b38b0f42f0e4a12e3b1081f48cd19790afc030d`, `84082e9055477cd522bdfe107f08533d8fbfe1cd179f355920a6cb391c73048d` and `2337b46c4cd38dd9a1bb25781e1e4656e47b96cd86ff93db434ad8050a957637`. No distribution or end-user installation.
+
+## Responsive design and integration candidates (3.6)
+
+Based on `788c1d5a79dfebb3a93bff98df3cbb03725e71b1`. Rebuilt runtime, renderer and image components. With all candidate paths, test photo and tool pins set, ran `node --import tsx --import ./packages/producer/scripts/no-network.mjs --test renderer/*.test.mjs runtime/tests/*.test.mjs authoring/*.test.mjs image/*.test.mjs`. All 46 tests passed, zero skipped. oxlint passed on changed code. The [responsive brief](../../../runtime/contracts/projects.md) rendered six distinct PNG files across five formats. Checked French translation, focal crop, named pages, bounds and expected rejection for duplicate exports, overlapping IDs, unsafe margins and excessive copy. Inspected the synthetic banner and carousel. Removed the default reflection that appeared detached with padded subjects and checked the revised banner.
+
+The local archive dry run had 18 files, runtime payload 99,956 bytes and archive digest `ce0ae7e8ad2f0eba80c8dbebc003085172813d043ed7b310042c9df2701ccbe0`. Component manifest SHA-256 values for the tested macOS arm64 development set follow.
+
+- runtime `3b2081ed1e24d7082738787df3dcbab6c0e8de5ed1806081c45e4b9d29515b68`
+- renderer `8213d276434f633da375b0d42c0ec8e6dcfc897cfecbd11cda70e14d6a7ebbc3`
+- image `0c5658a78aae1ec545d39d06ddecb66546583b8da23e5a8d346be65d0287ee34`
+- product `c448520b321a4c1cd59ada145b1b409c33157fed2075788bc1c38844a71671ec`
+- portrait `8054ab45d2bda2d1907a7356abc34d4e4ce96d7487df020250e205c9eb964710`
+
+All five are private staging builds. No model or binary was committed or published.

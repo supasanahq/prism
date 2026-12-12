@@ -16,7 +16,7 @@ The example is a geometry fixture with a fade, separate poster layout and a 15-s
 
 | Operation | Parameters | Result |
 | --- | --- | --- |
-| `project.init` | Optional id or document | New document, initial revision and history snapshot. Refuses replacement |
+| `project.init` | Optional id, document or template | New document, initial revision and history snapshot. Refuses replacement |
 | `project.inspect` | Empty | Current revision and document. Use this to diagnose missing media |
 | `project.validate` | Optional document | Revision, verified asset count and declared font digests. The renderer separately decodes fonts before capture |
 | `project.edit` | base and edits | New revision and previous digest. Each edit selects a layer, output, caption, poster or track by id and replaces only the fields in set |
@@ -31,6 +31,40 @@ Use the exact current revision for `base`. Example for an unlocked layer, substi
 ```
 
 A stale digest leaves the project untouched. Re-read the current document before retrying. Revisions hash canonical UTF-8 JSON with sorted object keys and preserved array order. The active document is `prism.json`. Its assets array is authoritative. History files are indexed by SHA-256. A successful edit returns the two digests for a caller's revision journal. Writes require a local filesystem supporting exclusive creation, hard links and atomic rename. Prism serializes project writes with a `.prism-write` directory. If a writer crashed, first confirm all writers stopped and inspect the active file and history. Remove only an empty stale lock directory, then validate again. Unsupported filesystem operations fail closed.
+
+## Responsive product design
+
+Prepare a JSON file named brief.json with one template field. Supply an assets array with the actual SHA-256, path, rights and redistribution decision for each local file. Inside template, select the product, font and logo by ID. Optionally add an alpha mask of exactly the oriented photo size and a plate (background image) with a normalized focal point in its asset record. The example uses abbreviated digests for readability. Each digest must contain 64 lowercase hex characters.
+
+```json
+{"template":{
+  "id":"autumn",
+  "assets":[
+    {"id":"bottle","path":"assets/bottle.png","sha256":"PHOTO_DIGEST","rights":"local-only","redistribute":false},
+    {"id":"type","path":"assets/type.woff2","sha256":"FONT_DIGEST","rights":"licensed","redistribute":false},
+    {"id":"mark","path":"assets/mark.svg","sha256":"MARK_DIGEST","rights":"owned","redistribute":false}
+  ],
+  "product":"bottle","font":"type","logo":"mark",
+  "headlines":["Ambre doux","Le calme d’un jardin au premier matin du printemps"],
+  "paper":"#eddfcc","light":"#fbf8f2","ink":"#231c18"
+}}
+```
+
+```sh
+prism project.init "$(cat brief.json)"
+prism project.inspect
+prism project.validate
+```
+
+The example creates poster (1080 × 1350), banner (1600 × 600), thumbnail (1280 × 720), mockup (1440 × 1080) and carousel-1 and carousel-2 (1080 × 1080). Supply one to twelve headlines. Each carousel page selects its own named frame. All other layouts share the first headline. An agent can edit headline-1, wordmark, paper, surface and optional backdrop layers. The product stays locked above them. Transparent margins on a packshot affect the visible footprint, so trim them before approval. Reflections are opt-in for subjects trimmed to the contact edge.
+
+To render, send a protocol request to the verified renderer worker for each output. Replace REVISION with the digest from inspection.
+
+```json
+{"id":"poster-1","protocol":1,"op":"snapshot","params":{"base":"REVISION","output":"poster"}}
+```
+
+The renderer checks the six percent margin for safe layers, balances headlines and fits translations down to 36 pixels. It reports text_overflow if the copy needs rewriting. The optional plate uses a cover crop centered on its focal point, clamped to the source edges. Each output path includes its ID and project revision. Rendering a duplicate never replaces the existing export.
 
 ## Assets and rights
 

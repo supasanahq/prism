@@ -30,6 +30,7 @@ const expected = [
   "src/components.mjs",
   "src/stage.mjs",
   "src/document.mjs",
+  "src/templates.mjs",
   "src/project.mjs",
   "contracts/projects.md",
   "contracts/prism.schema.json",

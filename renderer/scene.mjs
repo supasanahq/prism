@@ -331,6 +331,18 @@ export async function withComposition(
           { seconds: time(document.canvas, frame), states },
         );
         check();
+        const insetX = width * output.safe,
+          insetY = height * output.safe;
+        for (const box of bounds) {
+          if (!layers.find((l) => l.id === box.id)?.safe) continue;
+          if (
+            box.x < insetX - 0.01 ||
+            box.y < insetY - 0.01 ||
+            box.x + box.width > width - insetX + 0.01 ||
+            box.y + box.height > height - insetY + 0.01
+          )
+            throw new RenderError("unsafe_area:" + box.id);
+        }
         const png = Buffer.from(await page.screenshot({ type: "png", omitBackground: true }));
         check();
         return { frame, png, sha256: hash(png), bounds };
