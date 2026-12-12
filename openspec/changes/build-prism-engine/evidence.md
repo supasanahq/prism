@@ -38,3 +38,9 @@ The combined runtime and renderer suite passed 34 checks with the staged worker 
 ## Separately approved source preservation (2.6)
 
 After `e03620836c28ffeca7d0e0ae871bdabc0ca53e5a`, ran `node --import ./packages/producer/scripts/no-network.mjs --test authoring/*.test.mjs` and linted authoring. Both tests passed. The CLI recovered byte-identical UTF-8 input after a French slot edit. Invalid types, undeclared bindings, duplicate slots, unapproved or altered sources, oversized input and unsafe references were refused. Unsupported script execution returns isolation_unavailable. This is a separate checkout tool, outside automatic project import, export and rendering. See [the trust levels](../../../docs/prism-authoring.md).
+
+## Oriented images, adjustments and export (3.1, 3.2 and 3.5)
+
+After `6068f992e3207c056d4f8401850bd238dba8a14b`, ran the [image verification commands](../../../docs/prism-image.md) with Node 24.19.0 on macOS arm64. Seven tests passed with the network guard and installed-layout test enabled. EXIF 6 mapped 3 × 2 to 2 × 3. The invalid crop returned oriented bounds. Verified the premultiplied edge, transformed trapezoid, linear exposure, temperature, saturation, contrast, blur, sharpening, vignette and repeatable seeded grain. Decoded PNG and both WebP modes retained 0, 128 and 255 alpha samples. JPEG matte was within two channel levels. No EXIF or ICC survived. The worker refused stale, duplicate, locked and altered inputs and left the original bytes intact.
+
+Development image component manifest `0b425be2164b1e9208d046d07117fba71ce06dfdecdb552ef2b5658388cecadc` covered 18,810,500 bytes. Bundle audit excluded development scripts. Native distribution review remains open. No publication.

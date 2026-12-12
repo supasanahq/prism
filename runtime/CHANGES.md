@@ -18,4 +18,8 @@ Base revision `a913c607838a90da648a1f3051438d48c3d5a9bd` of [HyperFrames](https:
 - Added a separately verifiable renderer component slot. Rendering code and tools remain outside this standalone package.
 - The checkout-only adapter uses the fork's player, linter and H.264 argument builder. The candidate builder emits its dependency inventory for release review. Distribution is pending independent license and isolation checks.
 
+## 0.1.0-dev.3
+
+- Added verification of the optional local image component. The separate development candidate uses Sharp with a fixed native binding and version inventory on macOS arm64. The runtime package contains no native binaries.
+
 Each subsequent upstream sync requires a revision entry with the changed files, behavior and verification record.
