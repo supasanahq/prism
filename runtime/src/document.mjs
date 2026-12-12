@@ -138,6 +138,16 @@ export function validateDocument(doc) {
   for (const name of ["assets", "slots", "scenes", "tracks", "captions", "posters", "outputs"]) {
     doc[name].forEach((item, i) => register(item, "$." + name + "[" + i + "]"));
   }
+  for (const [i, marker] of (doc.markers ?? []).entries()) {
+    const path = "$.markers[" + i + "]";
+    register(marker, path);
+    requireField(
+      marker.frame < frames,
+      "invalid_marker",
+      path,
+      "Place the marker inside the timeline.",
+    );
+  }
   const sources = new Map(),
     layers = new Map(),
     paths = new Set();
@@ -184,6 +194,45 @@ export function validateDocument(doc) {
   for (const [i, output] of doc.outputs.entries()) {
     const path = "$.outputs[" + i + "]";
     const still = ["png", "jpeg", "webp"].includes(output.format);
+    const subtitle = output.subtitles;
+    if (subtitle && subtitle.mode !== "none") {
+      requireField(
+        doc.captions.some((c) => c.locale === output.locale),
+        "missing_captions",
+        path + ".locale",
+        "Choose a locale with caption cues.",
+      );
+      requireField(
+        !still || subtitle.mode === "burn",
+        "invalid_captions",
+        path + ".subtitles",
+        "Use burn for a still. Export sidecars with a movie.",
+      );
+      if (subtitle.mode !== "sidecar") {
+        reference(subtitle.font, /\.(woff2|ttf|otf)$/, path + ".subtitles.font");
+        requireField(
+          subtitle.fontSize,
+          "invalid_type",
+          path + ".subtitles.fontSize",
+          "Select a caption size in output pixels.",
+        );
+      }
+    }
+    if (!still && doc.captions.length)
+      requireField(
+        subtitle,
+        "missing_caption_mode",
+        path + ".subtitles",
+        "Select burn, sidecar, both or explicitly none.",
+      );
+    if (output.mix || output.audio === "required")
+      requireField(
+        !still && output.format !== "gif" && output.audio !== "none",
+        "unsupported_audio",
+        path + ".audio",
+        "Select MP4 or WebM for sound.",
+      );
+
     requireField(
       still ? doc.posters.some((p) => p.id === output.poster) : !output.poster,
       "invalid_poster",
@@ -329,6 +378,14 @@ export function validateDocument(doc) {
   for (const [i, track] of doc.tracks.entries()) {
     const path = "$.tracks[" + i + "]";
     time(track, path, 0, frames);
+    if (track.marker)
+      requireField(
+        doc.markers?.some((m) => m.id === track.marker && m.frame === track.start),
+        "sync_mismatch",
+        path + ".marker",
+        "Align the track start with the selected marker.",
+      );
+
     reference(track.asset, /\.(mp3|wav|mp4|webm|mov)$/, path + ".asset");
     requireField(
       (track.fadeIn ?? 0) + (track.fadeOut ?? 0) <= track.end - track.start,
@@ -337,7 +394,39 @@ export function validateDocument(doc) {
       "Shorten the fades to fit the track.",
     );
   }
-  doc.captions.forEach((c, i) => time(c, "$.captions[" + i + "]", 0, frames));
+  const lastCue = new Map();
+  doc.captions.forEach((c, i) => {
+    const at = "$.captions[" + i + "]";
+    time(c, at, 0, frames);
+    requireField(
+      c.start >= (lastCue.get(c.locale) ?? 0),
+      "caption_overlap",
+      at,
+      "Keep cues in order and avoid overlaps within a locale.",
+    );
+    lastCue.set(c.locale, c.end);
+    requireField(
+      c.text
+        .replace(/\r\n?/g, "\n")
+        .split("\n")
+        .every((line) => line.trim()),
+      "invalid_caption",
+      at + ".text",
+      "Use nonempty caption lines.",
+    );
+    if (c.voice) {
+      const voice = doc.tracks.find((t) => t.id === c.voice && t.role === "voice");
+      requireField(
+        voice &&
+          (!voice.locale || voice.locale === c.locale) &&
+          c.start >= voice.start &&
+          c.end <= voice.end,
+        "caption_timing",
+        at + ".voice",
+        "Match the cue to its voice locale and interval.",
+      );
+    }
+  });
   return doc;
 }
 

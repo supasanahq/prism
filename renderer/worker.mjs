@@ -15,6 +15,7 @@ const corePath = new URL("./core.js", import.meta.url);
 const input = { base: "sha256", output: "output ID" };
 const motionCapabilities = {
   timeline: ["trim", "split", "speed", "sequence", "crossfade", "video"],
+  captions: ["WebVTT", "burn", "locale", "voice-sync"],
   animation: ["pan", "zoom", "rotation", "opacity", "text", "svg", "grade", "layout-variants"],
 };
 const operations = {
@@ -30,6 +31,19 @@ const operations = {
   render: {
     ...localOperation(input, "video-receipt", true),
     ...motionCapabilities,
+    audio: [
+      "source",
+      "voice",
+      "music",
+      "effect",
+      "marker",
+      "gainDb",
+      "fadeIn",
+      "fadeOut",
+      "duckDb",
+      "peakDb",
+      "locale",
+    ],
     formats: ["mp4"],
     requires: ["browser", "ffmpeg", "ffprobe"],
   },

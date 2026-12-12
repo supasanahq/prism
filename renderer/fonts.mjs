@@ -2,10 +2,11 @@ import { RenderError } from "./offline.mjs";
 
 // A generated name prevents collisions with local OS fonts. The face is always
 // resolved from digest-checked project bytes, never by a user-supplied CSS URL.
-export async function resolveFonts({ page, asset }, document) {
+export async function resolveFonts({ page, asset }, document, output) {
   const ids = new Set(
     document.scenes.flatMap((s) => s.layers.filter((l) => l.kind === "text").map((l) => l.font)),
   );
+  if (["burn", "both"].includes(output?.subtitles?.mode)) ids.add(output.subtitles.font);
   const fonts = new Map();
   for (const id of ids) {
     const source = await asset(id);

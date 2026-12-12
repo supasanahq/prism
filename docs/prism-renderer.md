@@ -53,3 +53,17 @@ prism project.validate
 ```
 
 Choose the split before animating. Splitting a locked or already keyed clip is refused. The new clip can be independently trimmed or retimed with project.edit. Use a scene camera array for x, y, scale and rotation keys. The camera scales about the center and translates in canvas pixels. All layers can animate those four properties plus opacity subject to foreground locks. The key on the left controls interpolation with linear, in, out, in-out or hold. A layer variant can explicitly reframe an output. A grade on an unlocked video or image accepts brightness, contrast and saturation multipliers and hue rotation in degrees.
+
+## Audio, languages and captions
+
+Audio is explicit. Add voice, music, effect or source tracks with a declared asset, gainDb, start and end. Use trim, fadeIn and fadeOut in project frames. A track can name a marker from the optional markers array of ID and frame pairs. Its start must match that marker. Select audio required, auto (default) or none on an output. Voice tracks can declare a locale matching the output. Tracks without a locale play across variants.
+
+The CPU mixer converts local audio to 48 kHz stereo. The initial limit is five minutes per source and mix. A short track leaves silence. Narration longer than its interval returns speech_overrun, the excess sample count and an extension in frames. Non-voice tracks may be intentionally trimmed at their end. Each mix receipt includes source hashes, affected sample ranges and RMS levels. A clipping mix fails unless explicitly normalized. peakDb targets sample peak in dBFS. It does not measure integrated loudness or intersample peaks. duckDb reduces music under active voice. A 50 ms hold bridges short gaps.
+
+The output below requests audio, speech ducking, a verified subtitle font and an editable [WebVTT](https://www.w3.org/TR/webvtt1/) sidecar as well as visible captions.
+
+```json
+{"id":"french","width":1080,"height":1920,"format":"mp4","safe":0.08,"locale":"fr","audio":"required","mix":{"duckDb":-12,"attackMs":15,"releaseMs":180,"peakDb":-2},"subtitles":{"mode":"both","font":"brand","fontSize":56,"maxLines":2}}
+```
+
+Set caption fields id, text, locale, start and end. Optional voice references a matching narration track. Linked cues must fit the declared and decoded voice. Use explicit line breaks for localized phrases. Blank lines, overlapping cues in the same language and text overflow fail validation or preflight. Choose burn, sidecar, both or none. A still can burn the cue at its poster frame. The sidecar filename appends .vtt to the movie name. The receipt includes its digest and the number of selected cues.

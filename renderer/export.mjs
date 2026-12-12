@@ -6,6 +6,8 @@ import { buildEncoderArgs } from "../packages/engine/src/services/chunkEncoder.t
 import { validateDocument, documentHash } from "../runtime/src/document.mjs";
 import { restrictedEnvironment } from "../runtime/src/stage.mjs";
 import { RenderError, verifyExecutable } from "./offline.mjs";
+import { captions } from "./captions.mjs";
+import { mixAudio } from "./audio.mjs";
 import { withComposition, hash } from "./scene.mjs";
 
 async function exists(path) {
@@ -16,7 +18,7 @@ async function exists(path) {
     throw e;
   }
 }
-async function encode(stage, doc, output, settings) {
+async function encode(stage, doc, output, settings, audio) {
   const { width, height } = output;
   const { numerator: num, denominator: den } = doc.canvas.fps;
   const args = buildEncoderArgs(
@@ -30,9 +32,42 @@ async function encode(stage, doc, output, settings) {
       softwareEncoderThreads: 4,
       preset: "medium",
     },
-    ["-protocol_whitelist", "file", "-framerate", num + "/" + den, "-i", "frame_%06d.png"],
+    [
+      "-protocol_whitelist",
+      "file",
+      "-framerate",
+      num + "/" + den,
+      "-i",
+      "frame_%06d.png",
+      ...(audio
+        ? [
+            "-protocol_whitelist",
+            "file",
+            "-f",
+            "f32le",
+            "-ar",
+            "48000",
+            "-ac",
+            "2",
+            "-i",
+            "mix.f32",
+            "-map",
+            "0:v:0",
+            "-map",
+            "1:a:0",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "192k",
+          ]
+        : []),
+    ],
     "output.mp4",
   );
+  if (audio) {
+    const shift = args.indexOf("-avoid_negative_ts");
+    if (shift >= 0) args[shift + 1] = "disabled";
+  }
   const options = {
     encoding: "utf8",
     cwd: stage,
@@ -56,7 +91,7 @@ async function encode(stage, doc, output, settings) {
         "file",
         "-count_frames",
         "-show_entries",
-        "stream=codec_name,width,height,avg_frame_rate,nb_read_frames",
+        "stream=codec_name,codec_type,width,height,avg_frame_rate,nb_read_frames,sample_rate,channels,start_time,duration",
         "-of",
         "json",
         "--",
@@ -65,10 +100,13 @@ async function encode(stage, doc, output, settings) {
       options,
     );
     const { streams } = JSON.parse(stdout);
-    const stream = streams[0];
+    const stream = streams.find((s) => s.codec_type === "video");
+    const sound = streams.find((s) => s.codec_type === "audio");
     const [a, b] = stream.avg_frame_rate.split("/").map(Number);
     if (
-      streams.length !== 1 ||
+      streams.length !== (audio ? 2 : 1) ||
+      (audio &&
+        (sound?.codec_name !== "aac" || sound.channels !== 2 || sound.sample_rate !== "48000")) ||
       stream.codec_name !== "h264" ||
       stream.width !== width ||
       stream.height !== height ||
@@ -76,7 +114,7 @@ async function encode(stage, doc, output, settings) {
       Number(stream.nb_read_frames) !== doc.canvas.frames
     )
       throw new RenderError("invalid_encode");
-    return stream;
+    return { stream, sound };
   } catch (error) {
     settings.signal?.throwIfAborted();
     if (error instanceof RenderError) throw error;
@@ -91,8 +129,7 @@ export async function render(settings) {
   if (!output) throw new RenderError("unknown_output");
   const motion = output.format === "mp4";
   if (!motion && output.format !== "png") throw new RenderError("unsupported_format");
-  if (motion && (doc.tracks.length || doc.captions.length))
-    throw new RenderError("unsupported_tracks");
+
   if (motion && (output.width % 2 || output.height % 2))
     throw new RenderError("even_dimensions_required");
   if (motion) {
@@ -109,6 +146,13 @@ export async function render(settings) {
   if (await exists(target)) throw new RenderError("output_exists");
   const stage = await mkdtemp(join(folder, ".prism-"));
   try {
+    const audio = motion ? await mixAudio(settings, output) : null;
+    const { vtt, cues, burn } = captions(doc, output, audio?.report);
+    const sidecar = target + ".vtt";
+    if (vtt && (await exists(sidecar))) throw new RenderError("output_exists");
+    if (vtt) await writeFile(join(stage, "output.vtt"), vtt, { flag: "wx", mode: 0o600, signal });
+    if (audio)
+      await writeFile(join(stage, "mix.f32"), audio.bytes, { flag: "wx", mode: 0o600, signal });
     const poster = doc.posters.find((p) => p.id === output.poster);
     const frames = motion ? doc.canvas.frames : 1;
     const named = new Set(doc.posters.map((p) => p.frame));
@@ -131,7 +175,7 @@ export async function render(settings) {
       }
     });
     signal?.throwIfAborted();
-    const stream = motion ? await encode(stage, doc, output, settings) : undefined;
+    const { stream, sound } = motion ? await encode(stage, doc, output, settings, audio) : {};
     const artifact = join(stage, "output." + output.format);
     const info = await lstat(artifact);
     if (info.size > 512 * 1024 * 1024) throw new RenderError("output_limit");
@@ -147,6 +191,16 @@ export async function render(settings) {
       bytes: info.size,
       sha256,
       stream,
+      sound,
+      mix: audio?.report,
+      captions: cues.length
+        ? {
+            locale: output.locale,
+            count: cues.length,
+            burned: burn,
+            sidecar: vtt ? { path: "renders/" + filename + ".vtt", sha256: hash(vtt) } : undefined,
+          }
+        : undefined,
       preencode: evidence,
       observed,
       execution: "local",
@@ -154,7 +208,14 @@ export async function render(settings) {
       cost_usd: 0,
     };
     signal?.throwIfAborted();
-    await link(artifact, target);
+    if (vtt) await link(join(stage, "output.vtt"), sidecar);
+    try {
+      signal?.throwIfAborted();
+      await link(artifact, target);
+    } catch (error) {
+      if (vtt) await rm(sidecar, { force: true });
+      throw error;
+    }
     return receipt;
   } finally {
     await rm(stage, { recursive: true, force: true });

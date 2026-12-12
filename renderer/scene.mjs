@@ -4,6 +4,7 @@ import { lintHyperframeHtml } from "@hyperframes/lint";
 import { validateDocument } from "../runtime/src/document.mjs";
 import { withOfflinePage, RenderError } from "./offline.mjs";
 import { videoFrames } from "./video.mjs";
+import { prepareCaptions } from "./captions.mjs";
 import { resolveFonts } from "./fonts.mjs";
 
 const runtimeURL = new URL("../packages/core/dist/hyperframe.runtime.iife.js", import.meta.url);
@@ -200,7 +201,8 @@ export async function withComposition(
       await page.evaluate((markup) => {
         window.document.body.innerHTML = markup;
       }, body);
-      const fonts = await resolveFonts(context, document);
+      const fonts = await resolveFonts(context, document, output);
+      const cues = await prepareCaptions(page, document, output, fonts);
       for (const layer of layers) {
         const src = layer.kind === "image" ? await asset(layer.asset) : undefined;
         const mask = layer.mask ? await asset(layer.mask) : undefined;
@@ -370,7 +372,7 @@ export async function withComposition(
           throw new RenderError("invalid_frame");
         const states = layers.map((layer) => animation(layer, frame));
         const bounds = await page.evaluate(
-          async ({ seconds, states, groups, images }) => {
+          async ({ seconds, states, groups, images, cue }) => {
             window.__player.renderSeek(seconds);
             await window.__hfWaitForSeekCompletion?.();
             for (const scene of groups) {
@@ -421,6 +423,22 @@ export async function withComposition(
                 });
               }
             }
+            const text = window.document.getElementById("prism-captions");
+            if (text) {
+              text.hidden = !cue;
+              text.textContent = cue?.text ?? "";
+              if (cue) {
+                const r = text.getBoundingClientRect();
+                bounds.push({
+                  id: cue.id,
+                  x: r.x,
+                  y: r.y,
+                  width: r.width,
+                  height: r.height,
+                  opacity: 1,
+                });
+              }
+            }
             return bounds;
           },
           {
@@ -428,6 +446,7 @@ export async function withComposition(
             states,
             groups: cameraStates(document, output, frame),
             images: await pictures(frame),
+            cue: cues.find((c) => frame >= c.start && frame < c.end),
           },
         );
         check();

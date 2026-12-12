@@ -31,8 +31,8 @@
 
 - [x] 4.1 Implement trim, split, sequence, overlap, speed and transition rules. Test exact frame boundaries, overlap duration and invalid keyframes.
 - [x] 4.2 Add camera movement, animated type, vector animation, easing, color grading and format-specific reframing. Compare snapshots against expected layer geometry at representative frames.
-- [ ] 4.3 Implement multitrack sound, synchronization, gain, fades, ducking and normalization. Test a known signal, a narration swap and unchanged source audio.
-- [ ] 4.4 Add editable timed captions, sidecars, burn-in and locale variants. Verify Unicode wrapping, overflow and timing against both short and long narration.
+- [x] 4.3 Implement multitrack sound, synchronization, gain, fades, ducking and normalization. Test a known signal, a narration swap and unchanged source audio.
+- [x] 4.4 Add editable timed captions, sidecars, burn-in and locale variants. Verify Unicode wrapping, overflow and timing against both short and long narration.
 - [ ] 4.5 Implement MP4, WebM and GIF exports, snapshots, progress, cancellation and safe replacement. Document format limits and test decoded streams, alpha support, frame count and cleanup.
 - [ ] 4.6 Document and run an offline harness example from an approved packshot, mask, font, voice and music. Verify a 1080 × 1350 poster, a 450-frame 1080 × 1920 reel at 30 fps, a matching frame-360 poster and a revision with changed text, logo size and music gain. Require zero network attempts and unchanged protected pixels before encoding.
 

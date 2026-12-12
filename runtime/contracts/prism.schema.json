@@ -72,6 +72,12 @@
       "maxItems": 256,
       "minItems": 1
     },
+    "markers": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/poster" },
+      "minItems": 0,
+      "maxItems": 256
+    },
     "tracks": {
       "type": "array",
       "items": {
@@ -501,6 +507,13 @@
           "minimum": 1,
           "maximum": 216000
         },
+        "locale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+        },
+        "marker": { "$ref": "#/$defs/id" },
         "gainDb": {
           "type": "number",
           "minimum": -96,
@@ -528,6 +541,7 @@
     "caption": {
       "type": "object",
       "properties": {
+        "voice": { "$ref": "#/$defs/id" },
         "id": {
           "$ref": "#/$defs/id"
         },
@@ -578,6 +592,37 @@
     "output": {
       "type": "object",
       "properties": {
+        "subtitles": {
+          "type": "object",
+          "properties": {
+            "mode": { "enum": ["none", "sidecar", "burn", "both"] },
+            "font": { "$ref": "#/$defs/id" },
+            "fontSize": { "type": "number", "minimum": 1, "maximum": 512 },
+            "fill": { "$ref": "#/$defs/color" },
+            "background": { "$ref": "#/$defs/color" },
+            "maxLines": { "type": "integer", "minimum": 1, "maximum": 6 }
+          },
+          "required": ["mode"],
+          "additionalProperties": false
+        },
+        "audio": { "enum": ["none", "required", "auto"] },
+        "locale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+        },
+        "mix": {
+          "type": "object",
+          "properties": {
+            "peakDb": { "type": "number", "minimum": -36, "maximum": 0 },
+            "duckDb": { "type": "number", "minimum": -60, "maximum": 0 },
+            "attackMs": { "type": "number", "minimum": 0, "maximum": 2000 },
+            "releaseMs": { "type": "number", "minimum": 0, "maximum": 5000 }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
         "id": {
           "$ref": "#/$defs/id"
         },
