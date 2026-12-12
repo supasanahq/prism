@@ -73,3 +73,9 @@ Set caption fields id, text, locale, start and end. Optional voice references a 
 Use even dimensions for H.264 MP4 with optional AAC and VP9 WebM with optional Opus. Only WebM supports motion alpha here. Request alpha and use a transparent canvas. Some players display transparency as black. GIF is silent and palette based. Select audio "none" for a project with tracks. The ceiling is 50 fps and delays round to hundredths of a second. Use a PNG output with a named poster for an exact, lossless frame.
 
 Watch the capture and encoding progress messages. Cancellation stops the encoder and removes staging files. Use a new revision or output ID to keep both artifacts. A duplicate target fails by default. To replace a regular local file up to 512 MiB, pass its current 64-character lowercase SHA-256 as replace. The worker checks it again before renaming the verified file into place. A pre-existing sidecar must match the new cues. Use one writer per project, as filesystem checks cannot exclude an external writer racing the final rename.
+
+### Named frames and reproducibility
+
+Each named poster starts a fresh browser session during a motion render. A standalone PNG and the matching pre-encode motion frame therefore start from the same page state. Keep output dimensions, layer variants, fonts, locale and any burned captions identical. Use the SHA-256 of the PNG against the corresponding preencode entry. A lossy movie decode will have different pixels. Each distinct marker in posters adds startup and asset staging time. Use timeline markers for audio synchronization without an extra capture session.
+
+An animated headline exposed a one-level difference in 3,942 RGB channel samples after 60 frames. Neither full-tile redraws nor CPU composition removed the difference. Fresh sessions avoid depending on the previous frame. Only one browser runs at once per export. Browser events are counted across all sessions.

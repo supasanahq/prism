@@ -233,22 +233,32 @@ export async function render(settings) {
     const named = new Set(doc.posters.map((p) => p.frame));
     const evidence = [];
     let bytes = 0;
-    const { observed } = await withComposition(settings, async ({ capture }) => {
-      for (let i = 0; i < frames; i++) {
-        signal?.throwIfAborted();
-        const frame = motion ? i : poster.frame;
-        const shot = await capture(frame);
-        if (named.has(frame)) evidence.push({ frame, sha256: shot.sha256, bounds: shot.bounds });
-        bytes += shot.png.length;
-        if (bytes > 2 ** 31) throw new RenderError("staging_limit");
-        const path = join(
-          stage,
-          motion ? "frame_" + String(i).padStart(6, "0") + ".png" : "output.png",
-        );
-        await writeFile(path, shot.png, { flag: "wx", mode: 0o600 });
-        onProgress?.({ phase: "frames", completed: i + 1, total: frames });
-      }
-    });
+    // Prior compositing can leave a one-level difference on animated text.
+    // Start each named frame with the same clean page used by a single snapshot.
+    // Keep at most one browser alive and stream directly into the encoder's staging area.
+    const starts = motion ? [...new Set([0, ...named])].sort((a, b) => a - b) : [0];
+    const observed = { requests: 0, navigations: 0, extraTargets: 0, violations: 0 };
+    for (const [index, start] of starts.entries()) {
+      signal?.throwIfAborted();
+      const until = starts[index + 1] ?? frames;
+      const batch = await withComposition(settings, async ({ capture }) => {
+        for (let i = start; i < until; i++) {
+          signal?.throwIfAborted();
+          const frame = motion ? i : poster.frame;
+          const shot = await capture(frame);
+          if (named.has(frame)) evidence.push({ frame, sha256: shot.sha256, bounds: shot.bounds });
+          bytes += shot.png.length;
+          if (bytes > 2 ** 31) throw new RenderError("staging_limit");
+          const path = join(
+            stage,
+            motion ? "frame_" + String(i).padStart(6, "0") + ".png" : "output.png",
+          );
+          await writeFile(path, shot.png, { flag: "wx", mode: 0o600 });
+          onProgress?.({ phase: "frames", completed: i + 1, total: frames });
+        }
+      });
+      for (const key of Object.keys(observed)) observed[key] += batch.observed[key];
+    }
     signal?.throwIfAborted();
     const { stream, sound, duration } = motion
       ? await encode(stage, doc, output, settings, audio)
