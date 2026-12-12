@@ -212,7 +212,8 @@ export async function withComposition(
             const el = window.document.getElementById("layer-" + layer.id);
             const clip = el.parentElement;
             clip.style.mixBlendMode = layer.blend ?? "normal";
-            if (layer.shadow) {
+            const protectedShadow = layer.shadow && layer.kind === "image" && layer.locked;
+            if (layer.shadow && !protectedShadow) {
               const { x, y, blur, color } = layer.shadow;
               el.style.filter =
                 "drop-shadow(" +
@@ -293,6 +294,32 @@ export async function withComposition(
                 overflow: "hidden",
               });
               surface.append(image);
+              // A filter on the subject itself can change interpolation of a
+              // scaled image. Blur a separately cropped alpha silhouette behind it.
+              if (protectedShadow) {
+                const { x, y, blur, color } = layer.shadow;
+                const shape = window.document.createElement("div");
+                const coverage = [src, mask].filter(Boolean).map((url) => 'url("' + url + '")');
+                Object.assign(shape.style, {
+                  position: "absolute",
+                  width: image.style.width,
+                  height: image.style.height,
+                  left: image.style.left,
+                  top: image.style.top,
+                  background: color,
+                  maskImage: coverage.join(","),
+                  maskSize: "100% 100%",
+                  maskMode: "alpha",
+                  maskRepeat: "no-repeat",
+                  maskComposite: "intersect",
+                });
+                const shadow = surface.cloneNode(false);
+                shadow.style.filter = "blur(" + blur * layer.factor + "px)";
+                shadow.style.transform =
+                  "translate(" + x * layer.factor + "px," + y * layer.factor + "px)";
+                shadow.append(shape);
+                el.append(shadow);
+              }
               el.append(surface);
               if (layer.reflection) {
                 const { opacity, fade, gap } = layer.reflection;

@@ -147,6 +147,17 @@ test("locked alpha foreground stays pixel exact through a copy and background re
     Object.assign(broken.scenes[0].layers.at(-1), settings);
     assert.throws(() => validateDocument(broken), { code: "locked_layer" });
   }
+  // A resampled label must use the exact same color samples with a shadow
+  // as without one. A unity-scale fixture alone misses this regression.
+  const scaled = structuredClone(doc);
+  const product = scaled.scenes[0].layers.at(-1);
+  product.box = { x: 200, y: 60, width: 44, height: 55 };
+  const shaded = await capture(scaled);
+  delete product.shadow;
+  const reference = await capture(scaled);
+  assert.notDeepEqual(pixel(shaded, 244, 92), pixel(reference, 244, 92));
+  for (let y = 65; y < 111; y++)
+    for (let x = 209; x < 235; x++) assert.deepEqual(pixel(shaded, x, y), pixel(reference, x, y));
   subject.mask = "mark";
   await assert.rejects(capture(doc), { code: "mask_dimensions:bottle" });
 });

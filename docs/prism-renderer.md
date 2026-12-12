@@ -79,3 +79,7 @@ Watch the capture and encoding progress messages. Cancellation stops the encoder
 Each named poster starts a fresh browser session during a motion render. A standalone PNG and the matching pre-encode motion frame therefore start from the same page state. Keep output dimensions, layer variants, fonts, locale and any burned captions identical. Use the SHA-256 of the PNG against the corresponding preencode entry. A lossy movie decode will have different pixels. Each distinct marker in posters adds startup and asset staging time. Use timeline markers for audio synchronization without an extra capture session.
 
 An animated headline exposed a one-level difference in 3,942 RGB channel samples after 60 frames. Neither full-tile redraws nor CPU composition removed the difference. Fresh sessions avoid depending on the previous frame. Only one browser runs at once per export. Browser events are counted across all sessions.
+
+### Shadows behind protected pictures
+
+A filter on a scaled photograph can introduce a second interpolation step. For a locked picture the renderer now creates a separate colored silhouette from source coverage and the optional alpha mask using [mask intersection](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/mask-composite). It crops that silhouette to the same bounds, then [blurs and offsets it](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/filter-function/drop-shadow) beneath the original. The foreground never passes through the shadow filter. The reflection remains a separate effect.

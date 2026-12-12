@@ -88,3 +88,7 @@ The format suite decoded transparent and opaque VP9 pixels and confirmed Opus st
 ### Poster parity regression during 4.6
 
 From `2a6ab8e3835d3f9fffeac0559e19f7b93ad90224`, a 1080 × 1920 test captured frame 360 directly and through frames 300–360. The animated title differed across 3,942 channel samples, limited to x=247–836 and y=278–390. Whole-tile and software compositor settings were insufficient and reverted. The renderer now starts a fresh capture session at each named frame. Rebuilt only the renderer, digest `f0f5b34a283982169131f9ef79bad94485a246a25d74b2c81f8ae9c667f8d5dc`. All 57 offline component tests passed including capture parity, cancellation and format checks. Full poster and reel checks recorded separately.
+
+### Scaled foreground protection during 4.6
+
+From `24954547c2f70e1ba23f5eb9d247b151c7d0bfc4`, the full-size reference comparison detected 33,556 differing interior pixels across 20 samples. The standalone vertical still differed at 3,308 coordinates by up to 12 levels. Removing only the drop-shadow filter reduced that count to zero. A separate cropped alpha silhouette behind the protected subject preserved zero differences with the shadow present. Added a 64 × 80 to 44 × 55 scaling test to renderer/layers.test.mjs. Verified shadow visibility outside the subject and equality across the protected area. The renderer digest is `b2b7b793c24afb2e32510aba4a5e18a320a8e1baa389eca1bd775e7d6675abf5`. Linted 28 files and reran all 57 network-guarded component tests. All passed.
