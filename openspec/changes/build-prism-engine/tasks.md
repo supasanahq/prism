@@ -7,7 +7,7 @@
 - [x] 1.3 Create the modification log, license inventory and sync runbook. Inspect a packed artifact for Apache terms, changes, attributions and redistributable assets, models, fonts and codecs.
 - [x] 1.4 Define runtime protocol negotiation, operation descriptors, progress and structured errors. Test supported and incompatible versions against the same fixtures for host consumers.
 - [x] 1.5 Implement opt-in setup, component discovery and removal in the CLI with integrity checks and rollback. Test a clean home, interrupted upgrade, offline start and no global skills writes. Document setup and platform limits.
-- [ ] 1.6 Isolate the renderer from credentials, external requests and arbitrary host paths. Verify restricted imports, SVG, symlinks, archive limits, cancellation and offline operation with monitored fixtures.
+- [x] 1.6 Isolate the renderer from credentials, external requests and arbitrary host paths. Verify restricted imports, SVG, symlinks, archive limits, cancellation and offline operation with monitored fixtures.
 
 ## 2. Create the first editable project
 
