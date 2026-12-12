@@ -12,7 +12,7 @@ node runtime/bin/prism.mjs components
 node --test runtime/tests/*.test.mjs
 ```
 
-The [agent protocol](runtime/contracts/protocol.md) exposes version negotiation, local component discovery and validation of declared media. The [runtime guide](runtime/README.md) explains how to inspect, install, roll back and remove an optional component. Media creation and rendering are still under development. The active runtime advertises only operations it can run.
+The [agent protocol](runtime/contracts/protocol.md) exposes version negotiation, local component discovery, asset checks and [editable projects](runtime/contracts/projects.md). The [runtime guide](runtime/README.md) explains how to inspect, install, roll back and remove an optional component. Media creation and rendering are still under development. The active runtime advertises only operations it can run.
 
 ## How to contribute
 

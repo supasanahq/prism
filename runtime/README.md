@@ -1,6 +1,6 @@
 # Prism by Halleyfy
 
-Local creative tools for agents. This development build supports protocol discovery and offline component setup. Check the returned operations before requesting work. No setup, upload or account access occurs during discovery.
+Local creative tools for agents. This development build supports [editable projects](contracts/projects.md), protocol discovery and offline component setup. Check the returned operations before requesting work. No setup, upload or account access occurs during discovery.
 
 Use Node 22.19 or later from this directory.
 

@@ -1,0 +1,559 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://halleyfy.com/schemas/prism/v1.json",
+  "title": "Prism editable project v1",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "canvas": {
+      "type": "object",
+      "properties": {
+        "width": {
+          "$ref": "#/$defs/size"
+        },
+        "height": {
+          "$ref": "#/$defs/size"
+        },
+        "background": {
+          "$ref": "#/$defs/color"
+        },
+        "frames": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 216000
+        },
+        "fps": {
+          "type": "object",
+          "properties": {
+            "numerator": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 120000
+            },
+            "denominator": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          },
+          "required": ["numerator", "denominator"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["width", "height", "background", "frames", "fps"],
+      "additionalProperties": false
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/asset"
+      },
+      "maxItems": 256,
+      "minItems": 0
+    },
+    "slots": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/slot"
+      },
+      "maxItems": 256,
+      "minItems": 0
+    },
+    "scenes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/scene"
+      },
+      "maxItems": 256,
+      "minItems": 1
+    },
+    "tracks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/track"
+      },
+      "maxItems": 128,
+      "minItems": 0
+    },
+    "captions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/caption"
+      },
+      "maxItems": 2048,
+      "minItems": 0
+    },
+    "posters": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/poster"
+      },
+      "maxItems": 64,
+      "minItems": 1
+    },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/output"
+      },
+      "maxItems": 64,
+      "minItems": 1
+    }
+  },
+  "required": [
+    "version",
+    "id",
+    "canvas",
+    "assets",
+    "slots",
+    "scenes",
+    "tracks",
+    "captions",
+    "posters",
+    "outputs"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+    },
+    "size": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8192
+    },
+    "color": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 9,
+      "pattern": "^#[a-fA-F0-9]{6}([a-fA-F0-9]{2})?$"
+    },
+    "sha": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "asset": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^assets/[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}\\.(png|jpe?g|webp|svg|mp4|webm|mov|wav|mp3|woff2|otf|ttf)$"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "rights": {
+          "enum": ["owned", "licensed", "local-only", "revoked"]
+        },
+        "redistribute": {
+          "type": "boolean"
+        },
+        "attribution": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "focal": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": ["x", "y"],
+          "additionalProperties": false
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65536
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65536
+        }
+      },
+      "required": ["id", "path", "sha256", "rights", "redistribute"],
+      "additionalProperties": false
+    },
+    "key": {
+      "type": "object",
+      "properties": {
+        "frame": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 216000
+        },
+        "property": {
+          "enum": ["x", "y", "scale", "rotation", "opacity"]
+        },
+        "value": {
+          "type": "number",
+          "minimum": -32768,
+          "maximum": 32768
+        },
+        "ease": {
+          "enum": ["linear", "in", "out", "in-out", "hold"]
+        }
+      },
+      "required": ["frame", "property", "value", "ease"],
+      "additionalProperties": false
+    },
+    "box": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number",
+          "minimum": -32768,
+          "maximum": 32768
+        },
+        "y": {
+          "type": "number",
+          "minimum": -32768,
+          "maximum": 32768
+        },
+        "width": {
+          "$ref": "#/$defs/size"
+        },
+        "height": {
+          "$ref": "#/$defs/size"
+        }
+      },
+      "required": ["x", "y", "width", "height"],
+      "additionalProperties": false
+    },
+    "override": {
+      "type": "object",
+      "properties": {
+        "output": {
+          "$ref": "#/$defs/id"
+        },
+        "box": {
+          "$ref": "#/$defs/box"
+        },
+        "fontSize": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1024
+        }
+      },
+      "required": ["output", "box"],
+      "additionalProperties": false
+    },
+    "layer": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "enum": ["rect", "image", "video", "text"]
+        },
+        "box": {
+          "$ref": "#/$defs/box"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 216000
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 216000
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 32
+        },
+        "rotation": {
+          "type": "number",
+          "minimum": -3600,
+          "maximum": 3600
+        },
+        "fill": {
+          "$ref": "#/$defs/color"
+        },
+        "asset": {
+          "$ref": "#/$defs/id"
+        },
+        "mask": {
+          "$ref": "#/$defs/id"
+        },
+        "fit": {
+          "enum": ["contain", "cover", "stretch"]
+        },
+        "font": {
+          "$ref": "#/$defs/id"
+        },
+        "fontSize": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1024
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "align": {
+          "enum": ["start", "center", "end"]
+        },
+        "lineHeight": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 5
+        },
+        "maxLines": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "safe": {
+          "type": "boolean"
+        },
+        "keys": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/key"
+          },
+          "maxItems": 1024,
+          "minItems": 0
+        },
+        "variants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/override"
+          },
+          "maxItems": 64,
+          "minItems": 0
+        },
+        "trim": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 216000
+        },
+        "speed": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 32
+        }
+      },
+      "required": ["id", "kind", "box", "start", "end", "locked"],
+      "additionalProperties": false
+    },
+    "scene": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 216000
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 216000
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/layer"
+          },
+          "maxItems": 256,
+          "minItems": 1
+        },
+        "transition": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": ["crossfade"]
+            },
+            "frames": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1800
+            }
+          },
+          "required": ["kind", "frames"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["id", "start", "end", "layers"],
+      "additionalProperties": false
+    },
+    "track": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "asset": {
+          "$ref": "#/$defs/id"
+        },
+        "role": {
+          "enum": ["voice", "music", "effect", "source"]
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 216000
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 216000
+        },
+        "gainDb": {
+          "type": "number",
+          "minimum": -96,
+          "maximum": 24
+        },
+        "fadeIn": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 216000
+        },
+        "fadeOut": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 216000
+        },
+        "trim": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 216000
+        }
+      },
+      "required": ["id", "asset", "role", "start", "end", "gainDb"],
+      "additionalProperties": false
+    },
+    "caption": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 216000
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 216000
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "locale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+        }
+      },
+      "required": ["id", "start", "end", "text", "locale"],
+      "additionalProperties": false
+    },
+    "slot": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "layer": {
+          "$ref": "#/$defs/id"
+        },
+        "field": {
+          "enum": ["text", "fill", "font", "asset"]
+        },
+        "type": {
+          "enum": ["copy", "color", "font", "media", "logo"]
+        }
+      },
+      "required": ["id", "layer", "field", "type"],
+      "additionalProperties": false
+    },
+    "output": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "width": {
+          "$ref": "#/$defs/size"
+        },
+        "height": {
+          "$ref": "#/$defs/size"
+        },
+        "format": {
+          "enum": ["png", "jpeg", "webp", "mp4", "webm", "gif"]
+        },
+        "poster": {
+          "$ref": "#/$defs/id"
+        },
+        "safe": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": ["id", "width", "height", "format", "safe"],
+      "additionalProperties": false
+    },
+    "poster": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "frame": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 216000
+        }
+      },
+      "required": ["id", "frame"],
+      "additionalProperties": false
+    }
+  }
+}

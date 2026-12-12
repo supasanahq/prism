@@ -1,4 +1,6 @@
 import { AssetError, withStagedAssets } from "./stage.mjs";
+import { DocumentError } from "./document.mjs";
+import { projectInputs, projectOperation, projectWrites } from "./project.mjs";
 import { discover } from "./components.mjs";
 import manifest from "../package.json" with { type: "json" };
 
@@ -18,6 +20,12 @@ export function localOperation(input, result, writes = false) {
 }
 
 const operations = {
+  ...Object.fromEntries(
+    Object.entries(projectInputs).map(([op, input]) => [
+      op,
+      localOperation(input, op.slice(8) + "-result", projectWrites(op)),
+    ]),
+  ),
   hello: localOperation({ versions: "integer[]" }, "runtime-negotiation"),
   capabilities: localOperation({}, "capability-list"),
   "assets.check": localOperation({ assets: "array<{id,path,sha256}>" }, "verified-files"),
@@ -94,6 +102,16 @@ export async function* dispatch(request) {
   const envelope = { id: request.id, protocol };
   if (request.op === "capabilities") {
     yield { ...envelope, type: "progress", phase: "discovery", percent: 0 };
+  }
+  if (Object.hasOwn(projectInputs, request.op)) {
+    try {
+      const data = await projectOperation(process.cwd(), request.op, request.params);
+      yield { ...envelope, type: "result", data };
+    } catch (issue) {
+      if (!(issue instanceof DocumentError)) throw issue;
+      yield failure(request.id, issue.code, issue.field, issue.message, issue.remedy);
+    }
+    return;
   }
   if (request.op === "assets.check") {
     try {

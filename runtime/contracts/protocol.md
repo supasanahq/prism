@@ -8,4 +8,6 @@ Each request ends with exactly one `result` or `error` event. Optional `progress
 
 Launch from the authorized project directory. The operation `assets.check` takes `params.assets`, an array of objects with lowercase `id`, `path` such as `assets/logo.svg` and a lowercase SHA-256 digest in `sha256`. It verifies up to 256 regular, unlinked local media files with 512 MiB per file, 1 MiB per static SVG and 1 GiB total. It returns names, IDs, byte counts and hashes and removes temporary copies. Files are staged under generated names. Unsupported archives, scripts, external references and active SVG features are refused. This checks file boundaries and signatures. Full decoding and visual review are separate.
 
+The [project operations](projects.md) use the same request and error envelopes. Project writes require access to a dedicated workspace. Changes to an existing project require a matching base digest.
+
 The public compatibility fixtures in `examples.json` are consumed by host and runtime contract tests. Parse responses by field name. A new incompatible request format needs a new protocol number.

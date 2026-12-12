@@ -29,6 +29,11 @@ const expected = [
   "src/protocol.mjs",
   "src/components.mjs",
   "src/stage.mjs",
+  "src/document.mjs",
+  "src/project.mjs",
+  "contracts/projects.md",
+  "contracts/prism.schema.json",
+  "contracts/example.prism.json",
   "contracts/examples.json",
   "contracts/protocol.md",
 ];
@@ -115,6 +120,21 @@ try {
       }),
     ).data;
   }
+  const project = join(dir, "project");
+  mkdirSync(project);
+  const local = (op) =>
+    JSON.parse(
+      execFileSync(process.execPath, [join(cwd, "bin/prism.mjs"), "project." + op], {
+        cwd: project,
+        env: { HOME: home, USERPROFILE: home },
+        encoding: "utf8",
+        timeout: 10000,
+      }),
+    ).data;
+  const initial = local("init");
+  assert.match(initial.revision, /^[0-9a-f]{64}$/);
+  assert.equal(local("validate").revision, initial.revision);
+  assert.equal(local("inspect").document.version, 1);
   const plan = operate("bin/prism.mjs", "plan", "runtime", cwd, pin);
   assert.equal(
     plan.bytes,

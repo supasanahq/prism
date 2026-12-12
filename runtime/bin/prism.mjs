@@ -13,7 +13,7 @@ if (args.length === 1 && args[0] === "--version") {
   console.log(manifest.version);
 } else if (args.length === 1 && args[0] === "--help") {
   console.log(
-    "Prism by Halleyfy\nprism capabilities   List installed operations\nprism                Read JSON lines on stdin\nprism components\nprism plan|setup COMPONENT DIRECTORY MANIFEST_SHA256\nprism remove|rollback COMPONENT",
+    "Prism by Halleyfy\nprism project.OPERATION [JSON]   init, inspect, validate, edit, restore, import, export\nprism capabilities   List installed operations\nprism                Read JSON lines on stdin\nprism components\nprism plan|setup COMPONENT DIRECTORY MANIFEST_SHA256\nprism remove|rollback COMPONENT",
   );
 } else if (["components", "setup", "plan", "rollback", "remove"].includes(args[0])) {
   try {
@@ -37,8 +37,17 @@ if (args.length === 1 && args[0] === "--version") {
     });
   }
 } else if (args.length) {
-  const op = args.length === 1 ? args[0] : "";
-  for await (const event of dispatch({ id: "cli", protocol: 1, op, params: {} })) {
+  const op =
+    args.length === 1 || (args.length === 2 && args[0].startsWith("project.")) ? args[0] : "";
+  let params = {};
+  if (args.length === 2) {
+    try {
+      params = JSON.parse(args[1]);
+    } catch {
+      params = null;
+    }
+  }
+  for await (const event of dispatch({ id: "cli", protocol: 1, op, params })) {
     if (event.type === "error") process.exitCode = 2;
     if (event.type !== "progress") await emit(event);
   }

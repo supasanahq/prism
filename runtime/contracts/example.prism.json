@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "id": "launch",
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "background": "#19283a",
+    "frames": 450,
+    "fps": {
+      "numerator": 30,
+      "denominator": 1
+    }
+  },
+  "assets": [],
+  "slots": [
+    {
+      "id": "accent",
+      "layer": "shape",
+      "field": "fill",
+      "type": "color"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "hero",
+      "start": 0,
+      "end": 450,
+      "layers": [
+        {
+          "id": "shape",
+          "kind": "rect",
+          "box": {
+            "x": 240,
+            "y": 660,
+            "width": 600,
+            "height": 600
+          },
+          "start": 0,
+          "end": 450,
+          "locked": false,
+          "fill": "#f1ae72",
+          "safe": true,
+          "keys": [
+            {
+              "frame": 0,
+              "property": "opacity",
+              "value": 0,
+              "ease": "out"
+            },
+            {
+              "frame": 45,
+              "property": "opacity",
+              "value": 1,
+              "ease": "linear"
+            }
+          ],
+          "variants": [
+            {
+              "output": "poster",
+              "box": {
+                "x": 240,
+                "y": 375,
+                "width": 600,
+                "height": 600
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tracks": [],
+  "captions": [],
+  "posters": [
+    {
+      "id": "settled",
+      "frame": 360
+    }
+  ],
+  "outputs": [
+    {
+      "id": "poster",
+      "width": 1080,
+      "height": 1350,
+      "format": "png",
+      "poster": "settled",
+      "safe": 0.1
+    },
+    {
+      "id": "frame",
+      "width": 1080,
+      "height": 1920,
+      "format": "png",
+      "poster": "settled",
+      "safe": 0.1
+    },
+    {
+      "id": "reel",
+      "width": 1080,
+      "height": 1920,
+      "format": "mp4",
+      "safe": 0.1
+    }
+  ]
+}

@@ -8,4 +8,9 @@ Base revision `a913c607838a90da648a1f3051438d48c3d5a9bd` of [HyperFrames](https:
 - Moved the upstream landing page to UPSTREAM.md and redirected the upstream skill list check.
 - Kept the predecessor's Apache license and credits in the source fork. This package includes the license, attribution and distribution inventory.
 
+## 0.1.0-dev.1
+
+- Added the version 1 document schema, portable project example, immutable revision store, layer edits, digest imports and rights checks. Added Prism commands to the upstream CLI reference with an explicit fork notice.
+- Added an optional source-only preview and font adapter. No browser, font or native dependency is bundled in this release.
+
 Each subsequent upstream sync requires a revision entry with the changed files, behavior and verification record.
