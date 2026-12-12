@@ -20,6 +20,7 @@ The example is a geometry fixture with a fade, separate poster layout and a 15-s
 | `project.inspect` | Empty | Current revision and document. Use this to diagnose missing media |
 | `project.validate` | Optional document | Revision, verified asset count and declared font digests. The renderer separately decodes fonts before capture |
 | `project.edit` | base and edits | New revision and previous digest. Each edit selects a layer, output, caption, poster or track by id and replaces only the fields in set |
+| `project.split` | base, layer, frame and right | Split an unkeyed video layer at the first frame of the new right-hand layer and preserve its source time |
 | `project.restore` | base and revision | Revalidates the original snapshot and assets and activates it, retaining later snapshots |
 | `project.import` | base and asset | Copies approved bytes to a digest path and registers the reference |
 | `project.export` | base | New directory containing only prism.json, assets.json and declared authorized files |

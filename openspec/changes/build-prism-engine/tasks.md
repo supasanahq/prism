@@ -29,8 +29,8 @@
 
 ## 4. Complete motion and sound
 
-- [ ] 4.1 Implement trim, split, sequence, overlap, speed and transition rules. Test exact frame boundaries, overlap duration and invalid keyframes.
-- [ ] 4.2 Add camera movement, animated type, vector animation, easing, color grading and format-specific reframing. Compare snapshots against expected layer geometry at representative frames.
+- [x] 4.1 Implement trim, split, sequence, overlap, speed and transition rules. Test exact frame boundaries, overlap duration and invalid keyframes.
+- [x] 4.2 Add camera movement, animated type, vector animation, easing, color grading and format-specific reframing. Compare snapshots against expected layer geometry at representative frames.
 - [ ] 4.3 Implement multitrack sound, synchronization, gain, fades, ducking and normalization. Test a known signal, a narration swap and unchanged source audio.
 - [ ] 4.4 Add editable timed captions, sidecars, burn-in and locale variants. Verify Unicode wrapping, overflow and timing against both short and long narration.
 - [ ] 4.5 Implement MP4, WebM and GIF exports, snapshots, progress, cancellation and safe replacement. Document format limits and test decoded streams, alpha support, frame count and cleanup.

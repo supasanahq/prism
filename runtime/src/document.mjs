@@ -92,6 +92,24 @@ function time(item, path, min, max) {
   );
 }
 
+function validateKeys(layer, keys, path, camera) {
+  const last = new Map();
+  for (const [k, key] of (keys ?? []).entries()) {
+    requireField(
+      (!camera || key.property !== "opacity") &&
+        key.frame >= layer.start &&
+        key.frame < layer.end &&
+        key.frame > (last.get(key.property) ?? -1) &&
+        (key.property !== "opacity" || (key.value >= 0 && key.value <= 1)) &&
+        (key.property !== "scale" || (key.value >= 0.01 && key.value <= 32)),
+      "invalid_keyframe",
+      path + "[" + k + "]",
+      "Keep each property ordered inside its layer and use a valid range.",
+    );
+    last.set(key.property, key.frame);
+  }
+}
+
 export function validateDocument(doc) {
   requireField(
     doc?.version === 1,
@@ -189,6 +207,7 @@ export function validateDocument(doc) {
   for (const [i, scene] of doc.scenes.entries()) {
     const path = "$.scenes[" + i + "]";
     time(scene, path, 0, frames);
+    validateKeys(scene, scene.camera, path + ".camera", true);
     const previous = doc.scenes[i - 1];
     const overlap = scene.transition?.frames ?? 0;
     requireField(
@@ -266,20 +285,22 @@ export function validateDocument(doc) {
         );
       if (layer.kind === "rect" || layer.kind === "text")
         requireField(layer.fill, "missing_field", at + ".fill", "Set a fill color.");
-      const last = new Map();
-      for (const [k, key] of (layer.keys ?? []).entries()) {
+      validateKeys(layer, layer.keys, at + ".keys", false);
+      requireField(
+        (layer.speed === undefined && layer.trim === undefined) || layer.kind === "video",
+        "invalid_clip",
+        at,
+        "Place speed and trim on a video layer.",
+      );
+      if (layer.grade)
         requireField(
-          key.frame >= layer.start &&
-            key.frame < layer.end &&
-            key.frame > (last.get(key.property) ?? -1) &&
-            (key.property !== "opacity" || (key.value >= 0 && key.value <= 1)) &&
-            (key.property !== "scale" || (key.value >= 0.01 && key.value <= 32)),
-          "invalid_keyframe",
-          at + ".keys[" + k + "]",
-          "Keep each property ordered inside its layer and use a valid range.",
+          !layer.locked &&
+            ["video", "image"].includes(layer.kind) &&
+            Object.keys(layer.grade).length > 0,
+          "invalid_grade",
+          at + ".grade",
+          "Grade unlocked image or video layers only.",
         );
-        last.set(key.property, key.frame);
-      }
       const variants = new Set();
       for (const entry of layer.variants ?? []) {
         requireField(

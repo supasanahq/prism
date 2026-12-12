@@ -40,3 +40,16 @@ The adapter replaces Puppeteer's browser download transport with a refusal and u
 A rectangle can have a gradient from its fill to a second color with an angle in degrees. Place a blend on the containing clip and opacity on the animated layer. The [CSS mask](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/mask-image) uses alpha only and shares the decoded source bounds and focal crop. The source and mask must have identical oriented dimensions. A shadow takes x, y, blur and color. The reflection below a still takes opacity, gap and a fade fraction. Text uses tracking in em, explicit breaks, maxLines and optional minFontSize in pixels. Overflow below the minimum fails preflight.
 
 Keep the locked image above the edited plate. Protected pictures use normal blending and full opacity. A protected mask or asset cannot be the target of an image edit. Compare the rendered opaque interior before encoding, especially when adding another layer above the subject. A lock prevents direct changes to that layer. It does not prevent changes elsewhere in a project from covering it.
+
+## Motion editing
+
+Timeline coordinates use project frames, with an inclusive start and exclusive end. The timeline in the validation result lists frame rate, duration in seconds, clip spans and overlap lengths. A scene starting at frame 120 with a 30-frame crossfade overlaps a first scene ending at 150. Two five-second scenes therefore finish at frame 270 at 30 fps. A hard cut at 150 switches pictures between 149 and 150. Prism crossfades complete scene groups using [plus-lighter compositing](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/mix-blend-mode).
+
+Set a video layer's trim to an in-point measured in project frames. A speed of 0.5 advances the source by half a project frame per output frame. The adapter indexes presentation timestamps with [FFprobe](https://ffmpeg.org/ffprobe.html#Main-options), seeks with [FFmpeg](https://ffmpeg.org/ffmpeg.html#Main-options) and decodes the chosen picture to a PNG. It reads staged MOV, MP4 and WebM files using explicit demuxers, with external MOV references disabled. Source video sound is opt-in as an audio track. Footage needs the two verified tools for snapshots too. A short source fails before capture. The initial CPU implementation favors independent frame access and uses a one-picture cache. Long compressed clips can be slow.
+
+```sh
+prism project.split '{"base":"REVISION","layer":"intro","frame":75,"right":"detail"}'
+prism project.validate
+```
+
+Choose the split before animating. Splitting a locked or already keyed clip is refused. The new clip can be independently trimmed or retimed with project.edit. Use a scene camera array for x, y, scale and rotation keys. The camera scales about the center and translates in canvas pixels. All layers can animate those four properties plus opacity subject to foreground locks. The key on the left controls interpolation with linear, in, out, in-out or hold. A layer variant can explicitly reframe an output. A grade on an unlocked video or image accepts brightness, contrast and saturation multipliers and hue rotation in degrees.

@@ -405,8 +405,19 @@
           "maxItems": 64,
           "minItems": 0
         },
+        "grade": {
+          "type": "object",
+          "properties": {
+            "brightness": { "type": "number", "minimum": 0, "maximum": 4 },
+            "contrast": { "type": "number", "minimum": 0, "maximum": 4 },
+            "saturation": { "type": "number", "minimum": 0, "maximum": 4 },
+            "hue": { "type": "number", "minimum": -360, "maximum": 360 }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
         "trim": {
-          "type": "integer",
+          "type": "number",
           "minimum": 0,
           "maximum": 216000
         },
@@ -442,6 +453,12 @@
           },
           "maxItems": 256,
           "minItems": 1
+        },
+        "camera": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/key" },
+          "minItems": 1,
+          "maxItems": 1024
         },
         "transition": {
           "type": "object",

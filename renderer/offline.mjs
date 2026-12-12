@@ -126,6 +126,9 @@ export async function withOfflinePage({ workspace, assets, browser, signal }, co
         const result = await consume({
           page,
           check,
+          stage,
+          files,
+          env,
           asset: (id) => inline(stage, files, id),
         });
         check();

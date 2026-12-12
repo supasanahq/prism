@@ -66,3 +66,9 @@ The local archive dry run had 18 files, runtime payload 99,956 bytes and archive
 - portrait `8054ab45d2bda2d1907a7356abc34d4e4ce96d7487df020250e205c9eb964710`
 
 All five are private staging builds. No model or binary was committed or published.
+
+## Timeline and camera (4.1 and 4.2)
+
+After `7563c94e26b31f9519916d92173e5799897f6f1e`, ran the network-guarded Node tests for runtime and renderer motion, scene, layers and schema with the pinned tools. All 30 passed. The fixture used the same realpath resolution as the host after the safety check refused the Homebrew symlink. Verified cuts at 149/150 and 299/300 and the last frame at 449. A 30-frame overlap between two 150-frame scenes at 30 fps reported 9 seconds. The midpoint matched red and blue within one channel level, with no green bleed from the covered layer.
+
+The lossless eight-frame MOV fixture decoded expected RGB values in nonmonotonic seek order after a half-speed split at source frame 3.5. Source digest unchanged. Invalid span, stale split, duplicate IDs and invalid keys failed. Compared title opacity, SVG position and width, camera pan and zoom, grayscale output and square layout. These are CPU fixtures. Other footage formats, full-length production exports and the harness acceptance remain separate checks. See [motion conventions](../../../docs/prism-renderer.md#motion-editing).

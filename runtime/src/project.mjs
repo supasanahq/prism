@@ -17,6 +17,7 @@ import {
 import { DocumentError, documentHash, initialDocument, validateDocument } from "./document.mjs";
 import { AssetError, withStagedAssets } from "./stage.mjs";
 
+import { timeline, split } from "./timeline.mjs";
 import { design } from "./templates.mjs";
 const MAX_DOC = 512 * 1024;
 const hashPattern = /^[0-9a-f]{64}$/;
@@ -28,6 +29,12 @@ export const projectInputs = {
   },
   "project.validate": { document: "optional Prism v1" },
   "project.inspect": {},
+  "project.split": {
+    base: "sha256",
+    layer: "video ID",
+    frame: "first frame on right",
+    right: "new layer ID",
+  },
   "project.edit": { base: "sha256", edits: "array<{id,set}>" },
   "project.restore": { base: "sha256", revision: "sha256" },
   "project.import": { base: "sha256", asset: "approved asset record" },
@@ -162,7 +169,7 @@ async function validated(root, doc) {
   const fonts = doc.assets
     .filter((a) => /\.(otf|woff2|ttf)$/.test(a.path))
     .map((asset) => ({ id: asset.id, sha256: asset.sha256 }));
-  return { revision: documentHash(doc), assets: returned.length, fonts };
+  return { revision: documentHash(doc), assets: returned.length, fonts, timeline: timeline(doc) };
 }
 function changes(doc, edits) {
   check(
@@ -327,7 +334,8 @@ async function transact(root, op, params) {
         "Inspect the latest revision and rebase your changes.",
       );
       if (op === "project.export") return await pack(root, prior);
-      if (op === "project.edit") next = changes(prior, params.edits);
+      if (op === "project.split") next = split(prior, params);
+      else if (op === "project.edit") next = changes(prior, params.edits);
       else if (op === "project.import") next = await ingest(root, prior, params.asset);
       else if (op === "project.restore") {
         const history = await directory(root, "history");

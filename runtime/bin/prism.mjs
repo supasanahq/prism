@@ -13,7 +13,7 @@ if (args.length === 1 && args[0] === "--version") {
   console.log(manifest.version);
 } else if (args.length === 1 && args[0] === "--help") {
   console.log(
-    "Prism by Halleyfy\nprism project.OPERATION [JSON]   init, inspect, validate, edit, restore, import, export\nprism capabilities   List installed operations\nprism                Read JSON lines on stdin\nprism components\nprism plan|setup COMPONENT DIRECTORY MANIFEST_SHA256\nprism remove|rollback COMPONENT",
+    "Prism by Halleyfy\nprism project.OPERATION [JSON]   init, inspect, validate, edit, split, restore, import, export\nprism capabilities   List installed operations\nprism                Read JSON lines on stdin\nprism components\nprism plan|setup COMPONENT DIRECTORY MANIFEST_SHA256\nprism remove|rollback COMPONENT",
   );
 } else if (["components", "setup", "plan", "rollback", "remove"].includes(args[0])) {
   try {

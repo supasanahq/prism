@@ -13,16 +13,23 @@ for (const [i, name] of ["browser", "ffmpeg", "ffprobe"].entries())
   tools[name] = { path: process.argv[i + 2], sha256: pins[name] };
 const corePath = new URL("./core.js", import.meta.url);
 const input = { base: "sha256", output: "output ID" };
+const motionCapabilities = {
+  timeline: ["trim", "split", "speed", "sequence", "crossfade", "video"],
+  animation: ["pan", "zoom", "rotation", "opacity", "text", "svg", "grade", "layout-variants"],
+};
 const operations = {
   hello: localOperation({ versions: "integer[]" }, "runtime-negotiation"),
   capabilities: localOperation({}, "capability-list"),
   snapshot: {
     ...localOperation(input, "lossless-frame-receipt", true),
+    ...motionCapabilities,
+    requires_for_footage: ["ffmpeg", "ffprobe"],
     formats: ["png"],
     requires: ["browser"],
   },
   render: {
     ...localOperation(input, "video-receipt", true),
+    ...motionCapabilities,
     formats: ["mp4"],
     requires: ["browser", "ffmpeg", "ffprobe"],
   },

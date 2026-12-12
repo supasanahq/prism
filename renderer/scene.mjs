@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { lintHyperframeHtml } from "@hyperframes/lint";
 import { validateDocument } from "../runtime/src/document.mjs";
 import { withOfflinePage, RenderError } from "./offline.mjs";
+import { videoFrames } from "./video.mjs";
 import { resolveFonts } from "./fonts.mjs";
 
 const runtimeURL = new URL("../packages/core/dist/hyperframe.runtime.iife.js", import.meta.url);
@@ -41,8 +42,7 @@ export function layout(doc, output) {
         focal: doc.assets.find((asset) => asset.id === layer.asset)?.focal,
         fontSize: variant?.fontSize ?? (layer.fontSize ? layer.fontSize * factor : undefined),
         factor: variant ? 1 : factor,
-        transition: scene.transition,
-        sceneStart: scene.start,
+        sceneID: scene.id,
       };
     }),
   );
@@ -58,7 +58,6 @@ export function compile(doc, outputId) {
     { canvas } = doc;
   if (width * height > 16777216) throw new RenderError("canvas_limit");
   const layers = layout(doc, output);
-  if (layers.some((layer) => layer.kind === "video")) throw new RenderError("unsupported_layer");
   const items = layers.map((layer, index) => {
     const { x, y, width, height } = layer.box;
     const duration = time(canvas, layer.end - layer.start);
@@ -86,6 +85,18 @@ export function compile(doc, outputId) {
       '" style="position:absolute;inset:0"></div></div>'
     );
   });
+  let cursor = 0;
+  const groups = doc.scenes.map((s) => {
+    const clips = items.slice(cursor, cursor + s.layers.length);
+    cursor += s.layers.length;
+    return (
+      '<div id="scene-' +
+      s.id +
+      '" style="position:absolute;inset:0;isolation:isolate">' +
+      clips.join("") +
+      "</div>"
+    );
+  });
   const body =
     '<div data-composition-id="main" data-root="true" data-no-timeline data-width="' +
     width +
@@ -104,7 +115,9 @@ export function compile(doc, outputId) {
     "px;height:" +
     height +
     'px">' +
-    items.join("") +
+    '<div style="position:absolute;inset:0;isolation:isolate">' +
+    groups.join("") +
+    "</div>" +
     "</div>";
   return { output, layers, body };
 }
@@ -119,9 +132,7 @@ export async function lint(body) {
 
 function animation(layer, frame) {
   const value = (prop, normal) => sample(layer.keys, prop, frame, normal);
-  let opacity = value("opacity", layer.opacity ?? 1);
-  if (layer.transition)
-    opacity *= Math.min(1, Math.max(0, (frame - layer.sceneStart) / layer.transition.frames));
+  const opacity = value("opacity", layer.opacity ?? 1);
   return {
     id: layer.id,
     opacity,
@@ -133,8 +144,41 @@ function animation(layer, frame) {
   };
 }
 
+function cameraStates(doc, output, frame) {
+  const factor = Math.min(output.width / doc.canvas.width, output.height / doc.canvas.height);
+  return doc.scenes.map((scene, index) => {
+    const incoming = scene.transition?.frames;
+    const next = doc.scenes[index + 1];
+    let opacity = 1;
+    if (incoming && frame < scene.start + incoming)
+      opacity = Math.max(0, (frame - scene.start) / incoming);
+    if (next?.transition && frame >= next.start)
+      opacity = Math.max(0, (scene.end - frame) / next.transition.frames);
+    const value = (prop, normal) => sample(scene.camera, prop, frame, normal);
+    return {
+      id: scene.id,
+      visible: frame >= scene.start && frame < scene.end,
+      opacity,
+      x: factor * value("x", 0),
+      y: factor * value("y", 0),
+      scale: value("scale", 1),
+      rotation: value("rotation", 0),
+    };
+  });
+}
+
 export async function withComposition(
-  { workspace, document, browser, coreSha256, corePath = runtimeURL, outputId, signal },
+  {
+    workspace,
+    document,
+    browser,
+    coreSha256,
+    corePath = runtimeURL,
+    outputId,
+    signal,
+    ffmpeg,
+    ffprobe,
+  },
   consume,
 ) {
   const { output, layers, body } = compile(document, outputId);
@@ -147,6 +191,11 @@ export async function withComposition(
     async (context) => {
       const { page, asset, check } = context;
       const { width, height } = output;
+      const pictures = await videoFrames(context, document.canvas, layers, {
+        ffmpeg,
+        ffprobe,
+        signal,
+      });
       await page.setViewport({ width, height, deviceScaleFactor: 1 });
       await page.evaluate((markup) => {
         window.document.body.innerHTML = markup;
@@ -174,7 +223,32 @@ export async function withComposition(
                 color +
                 ")";
             }
-            if (layer.kind === "image") {
+            if (layer.grade) {
+              const { brightness = 1, contrast = 1, saturation = 1, hue = 0 } = layer.grade;
+              el.style.filter =
+                "brightness(" +
+                brightness +
+                ") contrast(" +
+                contrast +
+                ") saturate(" +
+                saturation +
+                ") hue-rotate(" +
+                hue +
+                "deg) " +
+                el.style.filter;
+            }
+            if (layer.kind === "video") {
+              const image = new Image();
+              Object.assign(image.style, {
+                width: "100%",
+                height: "100%",
+                display: "block",
+                objectFit: layer.fit === "stretch" ? "fill" : (layer.fit ?? "contain"),
+                objectPosition:
+                  (layer.focal?.x ?? 0.5) * 100 + "% " + (layer.focal?.y ?? 0.5) * 100 + "%",
+              });
+              el.append(image);
+            } else if (layer.kind === "image") {
               const image = new Image();
               image.src = src;
               await image.decode();
@@ -296,9 +370,30 @@ export async function withComposition(
           throw new RenderError("invalid_frame");
         const states = layers.map((layer) => animation(layer, frame));
         const bounds = await page.evaluate(
-          async ({ seconds, states }) => {
+          async ({ seconds, states, groups, images }) => {
             window.__player.renderSeek(seconds);
             await window.__hfWaitForSeekCompletion?.();
+            for (const scene of groups) {
+              const node = window.document.getElementById("scene-" + scene.id);
+              node.hidden = !scene.visible;
+              node.style.opacity = String(scene.opacity);
+              node.style.mixBlendMode = scene.opacity < 1 ? "plus-lighter" : "normal";
+              node.style.transform =
+                "translate(" +
+                scene.x +
+                "px," +
+                scene.y +
+                "px) rotate(" +
+                scene.rotation +
+                "deg) scale(" +
+                scene.scale +
+                ")";
+            }
+            for (const [id, url] of Object.entries(images)) {
+              const image = window.document.getElementById("layer-" + id).firstChild;
+              if (image.src !== url) image.src = url;
+              await image.decode();
+            }
             const bounds = [];
             for (const state of states) {
               const el = window.document.getElementById("layer-" + state.id);
@@ -328,7 +423,12 @@ export async function withComposition(
             }
             return bounds;
           },
-          { seconds: time(document.canvas, frame), states },
+          {
+            seconds: time(document.canvas, frame),
+            states,
+            groups: cameraStates(document, output, frame),
+            images: await pictures(frame),
+          },
         );
         check();
         const insetX = width * output.safe,
