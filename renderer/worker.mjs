@@ -5,6 +5,8 @@ import { projectOperation } from "../runtime/src/project.mjs";
 import { DocumentError } from "../runtime/src/document.mjs";
 import { AssetError } from "../runtime/src/stage.mjs";
 import { RenderError } from "./offline.mjs";
+import { inspectFrames } from "./review-frames.mjs";
+import { inspectMedia } from "./review.mjs";
 import { render } from "./export.mjs";
 
 const pins = JSON.parse(await readFile(new URL("./pins.json", import.meta.url), "utf8"));
@@ -21,6 +23,38 @@ const motionCapabilities = {
 const operations = {
   hello: localOperation({ versions: "integer[]" }, "runtime-negotiation"),
   capabilities: localOperation({}, "capability-list"),
+  "review.frames": {
+    ...localOperation(
+      {
+        base: "sha256",
+        asset: "asset ID",
+        reference: "optional reference ID",
+        mask: "optional keep mask",
+        frames: "frame numbers",
+        region: "optional rectangle",
+        threshold: "optional channel delta",
+        sheet: "optional PNG",
+      },
+      "frame-review",
+      true,
+    ),
+    requires: ["ffmpeg", "ffprobe"],
+    requires_for_sheet: ["browser"],
+  },
+  "review.check": {
+    ...localOperation(
+      {
+        base: "sha256",
+        asset: "optional asset ID",
+        expect: "optional measurement contract",
+        output: "optional output ID",
+        frames: "optional samples",
+      },
+      "technical-review",
+    ),
+    requires: ["ffmpeg", "ffprobe"],
+    requires_for_layout: ["browser"],
+  },
   snapshot: {
     ...localOperation(input, "lossless-frame-receipt", true),
     ...motionCapabilities,
@@ -83,6 +117,21 @@ async function handle(request) {
         "base",
         "Inspect the selected revision before rendering.",
       );
+    if (request.op.startsWith("review.")) {
+      const review = request.op === "review.check" ? inspectMedia : inspectFrames;
+      const data = await review(
+        {
+          ...tools,
+          document,
+          workspace,
+          signal: controller.signal,
+          coreSha256: pins.core,
+          corePath,
+        },
+        params,
+      );
+      return send({ id, protocol, type: "result", data });
+    }
     const target = document.outputs.find((item) => item.id === params.output);
     if (!target || !operations[request.op].formats.includes(target.format))
       throw new DocumentError(

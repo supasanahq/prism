@@ -493,7 +493,7 @@ export async function withComposition(
         check();
         return { frame, png, sha256: hash(png), bounds };
       };
-      return consume({ capture, output });
+      return consume({ capture, output, page });
     },
   );
 }

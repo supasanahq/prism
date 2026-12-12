@@ -94,5 +94,11 @@ test(
     assert.equal(video.type, "result", JSON.stringify(video.error));
     assert.equal(still.data.sha256, video.data.preencode[0].sha256);
     assert.equal(video.data.stream.nb_read_frames, "6");
+    const [review, wrong] = run([
+      ["review.check", { base, output: "frame", frames: [4] }],
+      ["review.frames", { base, asset: "missing", frames: [0], sheet: true }],
+    ]);
+    assert.equal(review.data.design.frames[0].sha256, still.data.sha256);
+    assert.equal(wrong.error.code, "invalid_review");
   },
 );
