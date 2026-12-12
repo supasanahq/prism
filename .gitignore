@@ -101,6 +101,10 @@ my-video/
 .transcode-cache/
 examples/*
 # Tracked OSS examples — negations override the blanket `examples/*` ignore.
+!examples/prism-perfume
+!examples/prism-perfume/*.mjs
+!examples/prism-perfume/mark.svg
+!examples/prism-perfume/README.md
 !examples/aws-lambda
 !examples/aws-lambda/**
 !examples/k8s-jobs
