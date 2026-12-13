@@ -46,16 +46,13 @@ run(
   "webgl2",
   "export function draw({gl}){gl.clearColor(0.9,0.2,0.4,1);gl.clear(gl.COLOR_BUFFER_BIT)}",
 );
+const shader = readFileSync(new URL("./current.mjs", import.meta.url), "utf8");
+const first = run("webgpu", shader, true, { width: 322, poster: 0 });
+assert.notDeepEqual(first, run("webgpu", shader, true, { width: 322, poster: 15 }));
 run(
   "webgpu",
-  `export function draw({texture,device}){
- const encoder=device.createCommandEncoder();
- const pass=encoder.beginRenderPass({colorAttachments:[{view:texture.createView(),
- clearValue:[.22,.55,.3,1],loadOp:"clear",storeOp:"store"}]});
- pass.end();device.queue.submit([encoder.finish()]);
-}`,
-  true,
-  { width: 322 },
+  'export function draw({ device }){ device.createShaderModule({code:"invalid WGSL!"}) }',
+  false,
 );
 run(
   "canvas2d",

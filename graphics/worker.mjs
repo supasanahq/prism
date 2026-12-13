@@ -122,10 +122,17 @@ async function main() {
         const canvas = document.querySelector("canvas");
         const api = { canvas, width, height, fps, frames };
         let present;
+        let refused = false;
         if (engine === "webgpu") {
           const adapter = await navigator.gpu?.requestAdapter();
           if (!adapter) return false;
           const device = (api.device = await adapter.requestDevice());
+          device.addEventListener("uncapturederror", () => {
+            refused = true;
+          });
+          device.lost.then(() => {
+            refused = true;
+          });
           api.format = "rgba8unorm";
           // Do not depend on presentation surfaces in headless SwiftShader.
           // Render into a real texture, then map only the completed rows.
@@ -171,7 +178,6 @@ async function main() {
           api.THREE = await import("/three.mjs");
         }
         if (engine === "canvas2d") api.context = canvas.getContext("2d");
-        let refused = false;
         window.addEventListener(
           "securitypolicyviolation",
           () => {
@@ -182,7 +188,10 @@ async function main() {
         const { draw } = await import("/draw.mjs");
         const tick = requestAnimationFrame.bind(window);
         window.drawFrame = async (frame) => {
+          api.device?.pushErrorScope("validation");
           await draw({ ...api, frame, time: frame / fps });
+          if (api.device && (await api.device.popErrorScope())) return false;
+          if (api.gl && api.gl.getError() !== api.gl.NO_ERROR) return false;
           if (present) await present();
           await new Promise((resolve) => tick(() => tick(resolve)));
           return !refused;
