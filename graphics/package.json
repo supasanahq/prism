@@ -1,0 +1,9 @@
+{
+  "name": "prism-graphics",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "puppeteer-core": "25.13.0",
+    "three": "0.160.0"
+  }
+}
