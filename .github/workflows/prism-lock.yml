@@ -1,0 +1,20 @@
+name: Prism tool inventory
+on:
+  workflow_dispatch:
+  push:
+    paths: ['distribution/lock-tools.py']
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: python3 distribution/lock-tools.py "$RUNNER_TEMP/tools" > tools.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tools
+          path: tools.json
