@@ -1,11 +1,12 @@
 # Headless Blender scene worker
 
-This optional, source-only worker builds an editable scene from data. It requires the [Blender 4.5 LTS Python module](https://pypi.org/project/bpy/) in a separate Python 3.11 environment. Use a platform with an official wheel. The module is not bundled in the portable runtime. The following example assumes that python is the interpreter in that environment.
+This optional, source-only worker builds an editable scene from data. It requires the [Blender 4.5 LTS Python module](https://pypi.org/project/bpy/) in a separate Python 3.11 environment. The [pinned distribution](https://pypi.org/project/bpy/4.5.17/#files) includes wheels for Linux x64, both Mac architectures and Windows. There is no native Linux ARM64 wheel in this version. The module is not bundled in the portable runtime. The following example assumes that python is the interpreter in a fresh virtual environment. The first command downloads binary dependencies after installation is authorized and [verifies each hash](https://pip.pypa.io/en/stable/topics/secure-installs/). Run subsequent steps offline.
 
 ```sh
+python -I -m pip install --only-binary=:all: --require-hashes -r blender/requirements.txt
 python -I blender/scene.py blender/kinetic.json my-preview --frames 0 12 23 47 --passes
 python -I blender/scene.py blender/kinetic.json my-sequence --samples 12
-python -m unittest discover -s blender
+python -I -B -m unittest discover -s blender -v
 ```
 
 Choose a fresh output directory for each job. The worker refuses to overwrite a directory. Frames are zero-based in the input and filenames. Blender frame one corresponds to Prism frame zero. To assemble the image sequence use the shot's fps.

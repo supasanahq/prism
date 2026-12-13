@@ -1,8 +1,9 @@
 name: Prism local runtime
 on:
+  workflow_dispatch:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, codex/prism-production]
 permissions:
   contents: read
 jobs:
@@ -21,3 +22,24 @@ jobs:
           node-version: "24"
       - run: node --test runtime/tests/*.test.mjs
       - run: node runtime/tools/check-package.mjs
+
+  blender:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, macos-15, macos-15-intel, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.11"
+      - name: Install verified binary dependencies
+        run: |
+          python -I -m pip install --only-binary=:all: --require-hashes -r blender/requirements.txt
+      - name: Require real Cycles tests
+        run: python -I -c "import bpy; print(bpy.app.version_string)"
+      - run: python -I -B -m unittest discover -s blender -v
