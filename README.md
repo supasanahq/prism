@@ -26,7 +26,7 @@ The [agent protocol](runtime/contracts/protocol.md) exposes version negotiation,
 
 ## How to contribute
 
-Read the [engine proposal](openspec/changes/build-prism-engine/proposal.md), [task list](openspec/changes/build-prism-engine/tasks.md) and [maintenance guide](docs/prism-maintenance.md). Keep agent setup deliberate, preserve originals and provide runnable evidence for user-visible changes. Run the package audit from the repository root before distributing anything.
+Read the [engine proposal](openspec/changes/archive/2026-12-13-build-prism-engine/proposal.md), [task list](openspec/changes/archive/2026-12-13-build-prism-engine/tasks.md) and [maintenance guide](docs/prism-maintenance.md). Keep agent setup deliberate, preserve originals and provide runnable evidence for user-visible changes. Run the package audit from the repository root before distributing anything.
 
 ## Origin and license
 
