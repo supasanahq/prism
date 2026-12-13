@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "fps": 24,
+  "frames": 48,
+  "width": 640,
+  "height": 360,
+  "camera": {
+    "fstop": 3.2,
+    "keys": [
+      {
+        "frame": 0,
+        "angle": -42,
+        "radius": 5.2,
+        "height": 2,
+        "target": [0, 0, 1.14],
+        "lens": 43,
+        "roll": -6
+      },
+      { "frame": 47, "angle": 38, "radius": 3.7, "height": 0.3, "target": [0, 0, 0.65], "lens": 56 }
+    ]
+  },
+  "objects": [
+    {
+      "id": "floor",
+      "shape": "cube",
+      "position": [0, 0, -0.1],
+      "size": [200, 200, 0.2],
+      "color": [0.012, 0.017, 0.034],
+      "roughness": 0.28
+    },
+    {
+      "id": "base",
+      "shape": "cylinder",
+      "position": [0, 0, 0.07],
+      "size": [1.75, 1.75, 0.14],
+      "color": [0.025, 0.05, 0.09],
+      "roughness": 0.19,
+      "metallic": 0.82,
+      "bevel": 0.025
+    },
+    {
+      "id": "rim",
+      "shape": "cylinder",
+      "position": [0, 0, 0.15],
+      "size": [1.63, 1.63, 0.02],
+      "color": [0.95, 0.5, 0.16],
+      "roughness": 0.2,
+      "metallic": 0.92,
+      "bevel": 0.006
+    },
+    {
+      "id": "platform",
+      "shape": "cylinder",
+      "position": [0, 0, 0.205],
+      "size": [1.55, 1.55, 0.09],
+      "color": [0.02, 0.036, 0.067],
+      "roughness": 0.22,
+      "metallic": 0.67,
+      "bevel": 0.02
+    },
+    {
+      "id": "orb",
+      "shape": "sphere",
+      "position": [0, 0, 1.88],
+      "size": [0.66, 0.66, 0.66],
+      "color": [0.98, 0.45, 0.115],
+      "roughness": 0.21,
+      "metallic": 0.92,
+      "drop": { "floor": 0.25, "restitution": 0.63 }
+    },
+    {
+      "id": "fin",
+      "shape": "cube",
+      "position": [-1.42, 1.35, 1.15],
+      "size": [0.14, 0.65, 2.3],
+      "color": [0.025, 0.07, 0.12],
+      "roughness": 0.23,
+      "metallic": 0.64,
+      "bevel": 0.025,
+      "rotation": [0, 0, -20],
+      "spin": 95
+    },
+    {
+      "id": "fin-two",
+      "shape": "cube",
+      "position": [-1.08, 1.65, 0.94],
+      "size": [0.14, 0.65, 1.88],
+      "color": [0.025, 0.07, 0.12],
+      "roughness": 0.23,
+      "metallic": 0.64,
+      "bevel": 0.025,
+      "rotation": [0, 0, -20],
+      "spin": 80
+    },
+    {
+      "id": "fin-three",
+      "shape": "cube",
+      "position": [-0.74, 1.95, 0.73],
+      "size": [0.14, 0.65, 1.46],
+      "color": [0.025, 0.07, 0.12],
+      "roughness": 0.23,
+      "metallic": 0.64,
+      "bevel": 0.025,
+      "rotation": [0, 0, -20],
+      "spin": 65
+    }
+  ],
+  "lights": [
+    {
+      "id": "key",
+      "position": [-3, -2, 4],
+      "target": [0, 0, 0.8],
+      "color": [1, 0.84, 0.66],
+      "power": 440,
+      "size": 2.5
+    },
+    {
+      "id": "rim-light",
+      "position": [1.6, 2, 2],
+      "target": [0, 0, 0.7],
+      "color": [0.4, 0.82, 1],
+      "power": 360,
+      "size": 1.8
+    },
+    {
+      "id": "strip",
+      "position": [2, -1, 1.8],
+      "target": [0, 0, 0.8],
+      "color": [1, 0.6, 0.39],
+      "power": 85,
+      "size": 0.75
+    }
+  ]
+}

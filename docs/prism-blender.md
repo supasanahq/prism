@@ -1,0 +1,25 @@
+# Headless Blender scene worker
+
+This optional, source-only worker builds an editable scene from data. It requires the [Blender 4.5 LTS Python module](https://pypi.org/project/bpy/) in a separate Python 3.11 environment. Use a platform with an official wheel. The module is not bundled in the portable runtime. The following example assumes that python is the interpreter in that environment.
+
+```sh
+python -I blender/scene.py blender/kinetic.json my-preview --frames 0 12 23 47 --passes
+python -I blender/scene.py blender/kinetic.json my-sequence --samples 12
+python -m unittest discover -s blender
+```
+
+Choose a fresh output directory for each job. The worker refuses to overwrite a directory. Frames are zero-based in the input and filenames. Blender frame one corresponds to Prism frame zero. To assemble the image sequence use the shot's fps.
+
+```sh
+ffmpeg -framerate 24 -i my-sequence/frame-%05d.png -c:v libx264 -pix_fmt yuv420p -crf 15 -movflags +faststart kinetic.mp4
+```
+
+Open scene.blend for further editing. The receipt includes file hashes, the request digest, Blender version, object index mapping and camera poses. With --passes each frame has a multilayer OpenEXR containing depth, normals, object indices and motion vectors. Index edges are unfiltered. See [Blender pass limitations](https://docs.blender.org/manual/en/latest/render/layers/passes.html) before using passes as guidance.
+
+## Shot design
+
+Copy the kinetic example. Positions use metres, with positive Z up. Camera keys orbit a moving target at the horizontal radius and vertical height in metres. Zero degrees faces positive Y. Use unwrapped angles to cross north without reversing. Keys ease into stops. Lens uses millimetres. Aperture is an f-number. Focus follows target distance unless a key supplies a focus distance in metres. Optional roll is in degrees.
+
+Size is full extent for built-in primitives and a scale factor for imported triangle data. A mesh object supplies mesh.vertices as XYZ triples and mesh.triangles as zero-based index triples. Colors are linear RGB. Rotation and total spin use degrees. A spherical drop models vertical free fall and restitution against a horizontal plane, with no interaction with other bodies. Name objects and lights uniquely. Each area light aims at a world target.
+
+This worker runs a fixed scene builder on the CPU. Input cannot select Python programs, plugins, asset paths or network resources. Use trusted requests within a local compute budget. An isolated job runner must enforce CPU, memory, storage and time limits before accepting untrusted workloads. A partial directory without a complete verified receipt is not a cache hit.
