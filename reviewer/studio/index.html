@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Prism Studio · Halleyfy</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/studio.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg
+          aria-hidden="true"
+          width="30"
+          height="30"
+          viewBox="0 0 32 32"
+          fill="none"
+          stroke-width="2.4"
+          stroke-linejoin="round"
+        >
+          <path stroke="#3de0ff" d="M15 3 2 26h12L25 8" />
+          <path stroke="#ff6fb1" d="m15 3 14 23H18L10 12" />
+        </svg>
+        <strong>Prism <span>Studio</span></strong>
+      </div>
+      <b id="project"></b>
+      <div class="actions">
+        <select aria-label="Compare revisions" id="history"></select>
+        <button id="restore" hidden>Restore</button>
+        <button id="refresh" hidden>Refresh</button>
+        <button class="primary" id="finish" disabled>Finish</button>
+      </div>
+    </header>
+    <div id="status" role="status">Opening local proof…</div>
+    <main hidden>
+      <section class="cut" aria-label="Cut">
+        <div class="bar">
+          <span id="spec"></span>
+          <div class="group">
+            <button id="minus" aria-label="Zoom out">−</button>
+            <button id="fit" title="Reset zoom and pan">Fit</button>
+            <button id="plus" aria-label="Zoom in">+</button>
+          </div>
+        </div>
+        <div id="viewport">
+          <div id="stage">
+            <video playsinline preload="auto" hidden></video>
+            <img hidden alt="Rendered poster" draggable="false" />
+            <div id="region" hidden></div>
+          </div>
+          <button id="retry" hidden>Retry render</button>
+        </div>
+        <div class="bar" id="controls">
+          <button id="play" aria-label="Play" title="Play or pause (Space)">▶</button>
+          <output id="time"></output>
+          <input id="seek" type="range" min="0" value="0" aria-label="Frame" />
+          <button id="mute">Mute</button>
+        </div>
+        <section id="timeline" aria-label="Timeline">
+          <div class="track">
+            <span>Frames</span>
+            <div id="ruler"></div>
+          </div>
+          <div id="rows"></div>
+        </section>
+      </section>
+      <aside>
+        <div class="tabs">
+          <button id="properties" aria-pressed="true">Properties</button>
+          <button id="notes" aria-pressed="false">Notes</button>
+        </div>
+        <div class="scroll">
+          <select aria-label="Selected item" id="layer"></select>
+          <p id="details"></p>
+          <form id="inspector">
+            <fieldset id="fields"></fieldset>
+            <div id="changes">
+              <p id="conflict" hidden>
+                Another edit changed this item. Check the latest properties or discard the draft.
+              </p>
+              <div class="group">
+                <button type="button" id="discard">Discard</button>
+                <button type="submit" class="primary" id="save">Save &amp; render</button>
+              </div>
+            </div>
+          </form>
+          <section id="annotations" hidden>
+            <form id="annotate">
+              <label><input id="whole" type="checkbox" /> Attach to whole frame</label>
+              <button type="button" id="draw" aria-pressed="false">Mark region</button>
+              <fieldset id="bounds" hidden><legend>Region in pixels</legend></fieldset>
+              <label
+                >Frame note<textarea
+                  id="comment"
+                  rows="3"
+                  maxlength="1000"
+                  required
+                  placeholder="What should change here?"
+                ></textarea>
+              </label>
+              <button class="primary" id="add">Add note</button>
+            </form>
+            <div id="comments"></div>
+          </section>
+        </div>
+        <footer>
+          <span id="mode"></span> · <a href="/license" target="_blank" rel="noreferrer">Licenses</a>
+        </footer>
+      </aside>
+    </main>
+  </body>
+</html>
