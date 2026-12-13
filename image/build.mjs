@@ -7,17 +7,28 @@ import { join, dirname, resolve } from "node:path";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const out = resolve(process.argv[2]);
-const platform = process.platform + "-" + process.arch;
-assert.equal(platform, "darwin-arm64", "Native catalog for this platform is pending");
+const platform = process.env.PRISM_BUILD_TARGET ?? process.platform + "-" + process.arch;
+assert(["darwin-arm64", "darwin-x64", "linux-arm64", "linux-x64", "win32-x64"].includes(platform));
+const [os, arch] = platform.split("-");
+const windows = os === "win32";
 assert(!existsSync(out), "Use a new private staging directory.");
-const read = (path) => readFileSync(join(root, path));
+const read = (path) =>
+  readFileSync(
+    join(
+      process.env.PRISM_NATIVE_ROOT &&
+        /^node_modules\/(@img\/sharp-|onnxruntime-node\/bin)/.test(path)
+        ? process.env.PRISM_NATIVE_ROOT
+        : root,
+      path,
+    ),
+  );
 const json = (x) => JSON.stringify(x, null, 2) + "\n";
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const pkg = JSON.parse(read("runtime/package.json"));
 const dep = (id) => "node_modules/" + id + "/";
 const addon = "@img/sharp-" + platform,
-  vips = "@img/sharp-libvips-" + platform;
-const dependencies = ["sharp", "detect-libc", "@img/colour", addon, vips];
+  vips = windows ? addon : "@img/sharp-libvips-" + platform;
+const dependencies = ["sharp", "detect-libc", "@img/colour", addon, ...(windows ? [] : [vips])];
 const component = process.argv[3] ?? "image";
 const models = JSON.parse(read("image/models.json"));
 assert(component === "image" || Object.hasOwn(models, component));
@@ -36,10 +47,16 @@ const inventory = dependencies.map((name) => {
 });
 assert.equal(inventory[0].version, "0.35.5");
 assert.equal(inventory[3].version, "0.35.5");
-assert.equal(inventory[4].version, "1.3.4");
+if (!windows) assert.equal(inventory[4].version, "1.3.4");
 const binary = "lib/sharp-" + platform + "-0.35.5.node";
 const versions = JSON.parse(read(dep(vips) + "versions.json"));
-const library = "lib/libvips-cpp." + versions.vips + ".dylib";
+const libraries = windows
+  ? ["libvips-42.dll", "libvips-cpp-" + versions.vips + ".dll"]
+  : [
+      os === "linux"
+        ? "libvips-cpp.so." + versions.vips
+        : "libvips-cpp." + versions.vips + ".dylib",
+    ];
 const native = "vendor/sharp/" + binary;
 // Resolve only the candidate's binding. Disable Sharp's dynamic search through
 // ancestor node_modules, libvips build tools and developer paths.
@@ -131,12 +148,26 @@ function add(path, data, executable = false) {
 }
 add("bin/prism.mjs", bundle.contents, true);
 add(native, read(dep(addon) + binary));
-add("vendor/sharp-libvips-" + platform + "/" + library, read(dep(vips) + library));
+for (const library of libraries)
+  add(
+    (windows ? "vendor/sharp/lib/" : "vendor/sharp-libvips-" + platform + "/lib/") + library,
+    read(dep(vips) + "lib/" + library),
+  );
 for (const file of ["NOTICE", "LICENSE", "CHANGES.md"]) add(file, read("runtime/" + file));
 if (model) {
-  for (const id of inventory.slice(5)) assert.equal(id.version, "1.21.1");
-  for (const file of ["onnxruntime_binding.node", "libonnxruntime.1.21.1.dylib"])
-    add("vendor/ort/" + file, read(dep("onnxruntime-node") + "bin/napi-v3/darwin/arm64/" + file));
+  for (const id of inventory.slice(windows ? 4 : 5)) assert.equal(id.version, "1.21.1");
+  for (const file of [
+    "onnxruntime_binding.node",
+    ...(windows
+      ? ["onnxruntime.dll", "DirectML.dll"]
+      : os === "linux"
+        ? ["libonnxruntime.so.1", ...(arch === "x64" ? ["libonnxruntime_providers_shared.so"] : [])]
+        : ["libonnxruntime.1.21.1.dylib"]),
+  ])
+    add(
+      "vendor/ort/" + file,
+      read(dep("onnxruntime-node") + "bin/napi-v3/" + os + "/" + arch + "/" + file),
+    );
   add("licenses/onnxruntime.txt", read("image/licenses/onnxruntime-1.21.1.txt"));
   add("weights/" + model.filename, weights);
 }

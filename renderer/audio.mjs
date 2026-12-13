@@ -62,7 +62,7 @@ async function decode(file, context, ffmpeg, signal, track) {
   }
   if (!raw.length || raw.length % 8)
     fail("invalid_audio", "track." + track.id, "Use nonempty audio.");
-  // This candidate runs only on little-endian macOS arm64.
+  // All release targets use little-endian x64 or arm64.
   return new Float32Array(raw.buffer, raw.byteOffset, raw.length / 4);
 }
 

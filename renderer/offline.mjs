@@ -75,6 +75,11 @@ export async function withOfflinePage({ workspace, assets, browser, signal }, co
         timeout: 20000,
         protocolTimeout: 20000,
         args: [
+          // Only the isolated, networkless container entry sets this. The native
+          // host starts the worker with an allowlisted environment.
+          ...(process.platform === "linux" && process.env.PRISM_ISOLATED_CONTAINER === "1"
+            ? ["--no-sandbox", "--disable-dev-shm-usage"]
+            : []),
           "--disable-background-networking",
           "--disable-extensions",
           "--disable-sync",

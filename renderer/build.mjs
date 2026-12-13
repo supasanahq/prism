@@ -154,7 +154,7 @@ add(
 const manifest = json({
   format: 1,
   component: "renderer",
-  platform: process.platform + "-" + process.arch,
+  platform: process.env.PRISM_BUILD_TARGET ?? process.platform + "-" + process.arch,
   protocol: 1,
   version: pkg.version,
   license: "LICENSE",

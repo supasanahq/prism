@@ -1,0 +1,132 @@
+{
+  "linux-x64": {
+    "browser": {
+      "url": "https://storage.googleapis.com/chrome-for-testing-public/158.0.8127.36/linux64/chrome-headless-shell-linux64.zip",
+      "bytes": 132087165,
+      "sha256": "2d3a23017323c54fd457a678e4351f895c4076d8050e39d5aa6247f93448b73a",
+      "executable": "chrome-headless-shell",
+      "exeSha256": "ed65d54a43663fa60ed8a277329fe73f307c31dd5b5db8dcfe91fda4274cf963",
+      "expanded": 295584662
+    },
+    "ffmpeg": {
+      "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffmpeg-linux-x64.gz",
+      "bytes": 29354986,
+      "sha256": "bfe8a8fc511530457b528c48d77b5737527b504a3797a9bc4866aeca69c2dffa",
+      "executable": "ffmpeg",
+      "expanded": 79826272,
+      "exeSha256": "e7e7fb30477f717e6f55f9180a70386c62677ef8a4d4d1a5d948f4098aa3eb99"
+    },
+    "ffprobe": {
+      "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffprobe-linux-x64.gz",
+      "bytes": 29276839,
+      "sha256": "25d9b6ccb05e3d9de9e04e31e2506d8dd7f9f0418981965ac6df12e8d3afd067",
+      "executable": "ffprobe",
+      "expanded": 79665792,
+      "exeSha256": "4f231a1960d83e403d08f7971e271707bec278a9ae18e21b8b5b03186668450d"
+    }
+  },
+  "linux-arm64": {
+    "browser": {
+      "url": "https://storage.googleapis.com/chrome-for-testing-public/158.0.8127.36/linux-arm64/chrome-headless-shell-linux-arm64.zip",
+      "bytes": 129938239,
+      "sha256": "176ee5c55486c22de43128871189061365ea28e881fc96016fd18e7cb59437c8",
+      "executable": "chrome-headless-shell",
+      "exeSha256": "be17eb55973db1e498a78bc1baec89f200cf687b3da3f58f5d9607b7f79a3192",
+      "expanded": 296503825
+    },
+    "ffmpeg": {
+      "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffmpeg-linux-arm64.gz",
+      "bytes": 25568691,
+      "sha256": "754a678672298bc68156adff58aa7385a592c2b30b1d0ae8750c45c915c4bac0",
+      "executable": "ffmpeg",
+      "expanded": 51134160,
+      "exeSha256": "6bb182d0d75d23028db82e9e4f723ca69b853d055698486e6984ddb2c06fb8ce"
+    },
+    "ffprobe": {
+      "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffprobe-linux-arm64.gz",
+      "bytes": 25493573,
+      "sha256": "2ab6aba60ee84412dff9188720703376cb4e7aaf7e0b5e43aa8249f2acae5bf8",
+      "executable": "ffprobe",
+      "expanded": 50994160,
+      "exeSha256": "d17ae9b4c297d48e2521ba14e417bb0537c6ff77c584cdbcd6bb0d8d0307a2e8"
+    }
+  },
+  "win32-x64": {
+    "browser": {
+      "url": "https://storage.googleapis.com/chrome-for-testing-public/158.0.8127.36/win64/chrome-headless-shell-win64.zip",
+      "bytes": 127876264,
+      "sha256": "9655950dfeddf565561cd64cfe8ee716ccd6482fa3798503b632219efc65a71e",
+      "executable": "chrome-headless-shell.exe",
+      "exeSha256": "c8522395b1e3c0cb9c86308b4a963abf6a2bb49d28acddb76ca26fe8b68a3be5",
+      "expanded": 297877099
+    },
+    "ffmpeg": {
+      "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffmpeg-win32-x64.gz",
+      "bytes": 29581307,
+      "sha256": "8883a3dffbd0a16cf4ef95206ea05283f78908dbfb118f73c83f4951dcc06d77",
+      "executable": "ffmpeg.exe",
+      "expanded": 82797568,
+      "exeSha256": "04e1307997530f9cf2fe35cba2ca7e8875ca91da02f89d6c7243df819c94ad00"
+    },
+    "ffprobe": {
+      "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffprobe-win32-x64.gz",
+      "bytes": 29521644,
+      "sha256": "f309e6223ad89d2fe54bccd420a7709b66fd27540674e92309578ed491a43c8d",
+      "executable": "ffprobe.exe",
+      "expanded": 82668032,
+      "exeSha256": "3a7e2dc003dc2cd1472827e4c7c4f056ae1ae0ae7c5bbc580c99b49827351ba4"
+    }
+  },
+  "darwin-x64": {
+    "browser": {
+      "url": "https://storage.googleapis.com/chrome-for-testing-public/158.0.8127.36/mac-x64/chrome-headless-shell-mac-x64.zip",
+      "bytes": 112306247,
+      "sha256": "e0c5d07d8f5bcc5bdd5ef370e7daf3770856b585fcc9eecf441c7e3bb2e3d1cf",
+      "executable": "chrome-headless-shell",
+      "exeSha256": "6111c68b267b637384ce8accfc566e3b5e61473b4798dc6247c8ab573ba77e62",
+      "expanded": 220910211
+    },
+    "ffmpeg": {
+      "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffmpeg-darwin-x64.gz",
+      "bytes": 25296431,
+      "sha256": "929b375c1182d956c51f7ac25e0b2b0411fb01f6f407aa15c9758efeb4242106",
+      "executable": "ffmpeg",
+      "expanded": 78862176,
+      "exeSha256": "ebdddc936f61e14049a2d4b549a412b8a40deeff6540e58a9f2a2da9e6b18894"
+    },
+    "ffprobe": {
+      "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffprobe-darwin-x64.gz",
+      "bytes": 25239438,
+      "sha256": "d4da574d6e2e197bd259b47d69cf262df9e312af24ad960444f6d806d3d4c186",
+      "executable": "ffprobe",
+      "expanded": 78780408,
+      "exeSha256": "fa3add0ce901f7241abe0dfc0155d958fc834aca3f8ce61f87cc712ae669c1e0"
+    }
+  },
+  "darwin-arm64": {
+    "browser": {
+      "url": "https://storage.googleapis.com/chrome-for-testing-public/158.0.8127.36/mac-arm64/chrome-headless-shell-mac-arm64.zip",
+      "bytes": 105057133,
+      "sha256": "c24d40a3786322ff3a5e3ac6eed162226cbaf07ebe468715407827226b0f8897",
+      "executable": "chrome-headless-shell",
+      "exeSha256": "aadfb5b2866e701a4c7ca79077250c8bc8276f8e28a64bce5f91d1bf899511b7",
+      "expanded": 215214611
+    },
+    "ffmpeg": {
+      "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffmpeg-darwin-arm64.gz",
+      "bytes": 19246198,
+      "sha256": "8923876afa8db5585022d7860ec7e589af192f441c56793971276d450ed3bbfa",
+      "executable": "ffmpeg",
+      "expanded": 45568216,
+      "exeSha256": "a90e3db6a3fd35f6074b013f948b1aa45b31c6375489d39e572bea3f18336584"
+    },
+    "ffprobe": {
+      "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffprobe-darwin-arm64.gz",
+      "bytes": 19207077,
+      "sha256": "d986a8ec7b030899fe66a8a288ed809a3543338705a3ce178cfb85869c5d80be",
+      "executable": "ffprobe",
+      "expanded": 45528808,
+      "exeSha256": "bb2db6f5d8cef919da12fbf592119a987202a8c060a886f3cab091f9cab90b64"
+    }
+  }
+}

@@ -29,3 +29,8 @@ Base revision `a913c607838a90da648a1f3051438d48c3d5a9bd` of [HyperFrames](https:
 - Added video splitting, timeline and camera animation, optional local sound mixing and timed captions. Added MP4, WebM and GIF output verification, cancellation and digest-guarded replacement. The renderer is still a separate optional component.
 
 Each subsequent upstream sync requires a revision entry with the changed files, behavior and verification record.
+
+## 0.1.0
+
+- Separate the portable project runtime from the platform-specific renderer, Sharp and ONNX components. Add locked tool downloads and platform-specific recipes for macOS, Linux and Windows.
+- Support an isolated container renderer. Keep native browser sandboxing and the local-only protocol. Include no third-party executables or mask weights in distribution recipes.
