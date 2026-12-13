@@ -24,3 +24,16 @@ Copy the kinetic example. Positions use metres, with positive Z up. Camera keys 
 Size is full extent for built-in primitives and a scale factor for imported triangle data. A mesh object supplies mesh.vertices as XYZ triples and mesh.triangles as zero-based index triples. Colors are linear RGB. Rotation and total spin use degrees. A spherical drop models vertical free fall and restitution against a horizontal plane, with no interaction with other bodies. Name objects and lights uniquely. Each area light aims at a world target.
 
 This worker runs a fixed scene builder on the CPU. Input cannot select Python programs, plugins, asset paths or network resources. Use trusted requests within a local compute budget. An isolated job runner must enforce CPU, memory, storage and time limits before accepting untrusted workloads. A partial directory without a complete verified receipt is not a cache hit.
+
+## Docker isolation
+
+The container accepts one scene JSON on standard input. No workspace volume is required. Render logs go to standard error. On success standard output carries a flat USTAR archive with receipt.json first, then the scene and frame files. Only publish a result after the process succeeds and all names, sizes, receipt fields and digests have been checked. Discard incomplete output.
+
+Build the image separately with authorized network access. The Linux x64 build requires x64 emulation on ARM Docker hosts. Use the resulting local image ID. Never accept an image, arbitrary flags or mount points from a scene.
+
+```sh
+docker build --platform linux/amd64 --iidfile prism-blender.id blender
+PRISM_TEST_BLENDER_IMAGE="$(cat prism-blender.id)" python -I -B -m unittest discover -s blender -p test_container.py -v
+```
+
+The test runs Cycles on the first and last frames, checks the render passes and verifies a rejected request produces no artifact. It uses no network, a read-only filesystem, a 2 GiB [temporary filesystem](https://docs.docker.com/engine/storage/tmpfs/), a 4 GiB memory limit, two CPUs, a 256-task limit and a 240-second timeout. The image's own render timeout is 850 seconds. Use smaller batches for larger passes. The host should also set an overall deadline and bound the incoming artifact size. The temporary filesystem can be swapped to disk. Review host storage policy for sensitive assets.

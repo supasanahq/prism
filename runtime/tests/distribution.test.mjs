@@ -9,7 +9,7 @@ test("only Prism's read-only, credential-free workflow is active", () => {
   assert.deepEqual(active, ["prism.yml"]);
   const source = readFileSync(new URL("prism.yml", workflows), "utf8");
   assert.match(source, /permissions:\n  contents: read\njobs:/);
-  assert.equal(source.match(/persist-credentials: false/g)?.length, 2);
+  assert.equal(source.match(/persist-credentials: false/g)?.length, 3);
   assert.equal(source.match(/steps: \*blender/g)?.length, 3);
   assert.doesNotMatch(
     source,
@@ -36,6 +36,9 @@ test("only Prism's read-only, credential-free workflow is active", () => {
       '- run: "python -I -m pip install --only-binary=:all: --require-hashes -r blender/requirements.txt --disable-pip-version-check"',
       '- run: python -I -c "import bpy; print(bpy.app.version_string)"',
       "- run: python -I -B -m unittest discover -s blender -v",
+      "- uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+      "- run: docker build --platform linux/amd64 --iidfile prism-blender.id blender",
+      '- run: PRISM_TEST_BLENDER_IMAGE="$(cat prism-blender.id)" python3 -I -B -m unittest discover -s blender -p test_container.py -v',
     ],
   );
 });

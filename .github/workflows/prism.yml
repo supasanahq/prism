@@ -48,3 +48,12 @@ jobs:
     runs-on: macos-15-intel
     timeout-minutes: 15
     steps: *blender
+  blender-docker:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: docker build --platform linux/amd64 --iidfile prism-blender.id blender
+      - run: PRISM_TEST_BLENDER_IMAGE="$(cat prism-blender.id)" python3 -I -B -m unittest discover -s blender -p test_container.py -v
