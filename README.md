@@ -2,11 +2,22 @@
 
 Prism lets an agent turn one editable project into a poster and a matching short video. Run it locally from an existing agent harness. Keep original media, inspect a frame, revise the headline or audio mix and restore earlier versions without another generation charge.
 
-## Try the preview
+## Get started
 
-Use the [Apple silicon kit](https://github.com/supasanahq/prism/releases/tag/v0.1.0-dev.4) with Halleyfy CLI 0.3.0 and Node 24.19.0. Check the ZIP against the [signed SHA-256 record](https://github.com/supasanahq/prism/blob/9ea7d95a53d57036e78605c5589f8f79e26bdd26/docs/releases/prism-0.1.0-dev.4.json) before extracting it. Start with `halleyfy capabilities --offline --json`. Follow the kit README to preview installation sizes and activate only the requested components.
+Use [Prism 0.1.0](https://github.com/supasanahq/prism/releases/tag/v0.1.0) with Halleyfy CLI 0.4.0. Test for supported features in the agent's own environment.
 
-The ZIP contains the runtime, renderer and photo setup recipes. Bring the [pinned browser and media tools](docs/prism-renderer.md) separately. [Photo editing and automatic masks](docs/prism-image.md) require additional packages and, for masks, authorized model weights. A missing component stops the operation. Local work needs no service account.
+```sh
+halleyfy capabilities --offline --json
+halleyfy prism setup --dry-run --json
+```
+
+Choose the [installation](docs/prism-platforms.md) that fits the project.
+
+- For editable projects, `halleyfy prism setup --component runtime` works offline.
+- For rendering and image editing, approve the downloads and run `halleyfy prism setup`. Native kits support Apple silicon and Intel Macs, Windows x64, and glibc Linux x64 and arm64 with Chromium system libraries. Masking additionally needs [authorized weights](docs/prism-image.md).
+- To render inside an isolated Linux container, run `halleyfy prism setup --docker` and add `--docker` to snapshot and render. Docker uses the network for setup. Rendering receives only the declared sources.
+
+Local work costs no service fees and uses no account. A missing component stops the operation. Execution never switches to a hosted service automatically.
 
 Give your agent a fresh copy of the [editable example](https://halleyfy.com/gallery) and ask it to validate the revision, render the poster and report its path and checks. The [perfume example](examples/prism-perfume/README.md) explains the verification procedure.
 

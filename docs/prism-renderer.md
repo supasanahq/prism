@@ -2,7 +2,7 @@
 
 The optional source adapter lives in `renderer/`. It requires the fork's pinned build dependencies and a separately verified Chrome headless shell. No browser, Puppeteer or native binary is in the bootstrap archive. Distribution of these components requires its own inventory, license and compatibility checks.
 
-Run from a built checkout on macOS arm64 with a trusted browser path and independently reviewed SHA-256.
+For [other platforms](prism-platforms.md) use the matching executable hashes in distribution/tools.json. Run the following example from a built checkout on macOS arm64 with a trusted browser path and independently reviewed SHA-256.
 
 ```sh
 export PRISM_TEST_BROWSER=/absolute/path/to/chrome-headless-shell

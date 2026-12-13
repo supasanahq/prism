@@ -1,6 +1,6 @@
 # Local photo processing
 
-The image component uses Sharp 0.35.5 and libvips 8.18.7. This private development build targets macOS arm64 with Node 24. It does not use a browser, FFmpeg or a remote API. The component is separate from the small runtime. Review the [Sharp native requirements](https://sharp.pixelplumbing.com/install/) and [Node add-on permission](https://nodejs.org/api/cli.html#--allow-addons) before enabling it. The native code is trusted. The Node permissions model is not a native sandbox.
+The image component uses Sharp 0.35.5 and libvips 8.18.7. The [native distribution](prism-platforms.md) targets macOS, glibc Linux and Windows with Node 24. The checkout instructions below use macOS arm64. It does not use a browser, FFmpeg or a remote API. The component is separate from the small runtime. Review the [Sharp native requirements](https://sharp.pixelplumbing.com/install/) and [Node add-on permission](https://nodejs.org/api/cli.html#--allow-addons) before enabling it. The native code is trusted. The Node permissions model is not a native sandbox.
 
 From a prepared fork checkout with the locked dependencies installed, choose a fresh directory for the candidate.
 
