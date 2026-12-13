@@ -37,3 +37,9 @@ PRISM_TEST_BLENDER_IMAGE="$(cat prism-blender.id)" python -I -B -m unittest disc
 ```
 
 The test runs Cycles on the first and last frames, checks the render passes and verifies a rejected request produces no artifact. It uses no network, a read-only filesystem, a 2 GiB [temporary filesystem](https://docs.docker.com/engine/storage/tmpfs/), a 4 GiB memory limit, two CPUs, a 256-task limit and a 240-second timeout. The image's own render timeout is 850 seconds. Use smaller batches for larger passes. The host should also set an overall deadline and bound the incoming artifact size. The temporary filesystem can be swapped to disk. Review host storage policy for sensitive assets.
+
+### Continuous movement
+
+Set camera.interpolation to continuous for a tracking pass through multiple keys. The default ease mode settles at each key. Continuous mode starts and ends at rest. Each channel follows the [shape-preserving cubic Hermite interior slope rule](https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.PchipInterpolator.html) using the actual frame intervals. A monotone dolly retains velocity, a reversal settles, and a repeated value holds. Use unwrapped angles. Without focus keys, the lens tracks the target. An explicit focus value switches the continuous path to a separate focus track with target distance at each unspecified key.
+
+For object choreography use motion with 2–128 ordered keys, each containing frame, position and rotation in degrees. For an area light use motion with frame, power and linear RGB color. Start on frame zero with the same values as the static fields, and end on the final frame. The first rotation defaults to zero on all axes when the object omits rotation. These tracks use continuous interpolation. Do not combine an object motion track with spin or drop. Keep deliberate holds by repeating values at the end of each hold. The exported Blender file contains editable animation keys.

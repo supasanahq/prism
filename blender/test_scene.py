@@ -37,6 +37,60 @@ class SceneTests(unittest.TestCase):
         keys[1]["focus"] = 1.5
         self.assertAlmostEqual(camera_at(keys, 47)["focus"], 1.5)
 
+    def animated(self):
+        camera = self.job["camera"]
+        camera["interpolation"] = "continuous"
+        key = {**camera["keys"][0], "frame": 16, "angle": -18, "lens": 49, "radius": 4.1}
+        camera["keys"].insert(1, key)
+        obj = self.job["objects"][1]
+        obj["motion"] = [
+            {"frame": 0, "position": obj["position"], "rotation": [0, 0, 0]},
+            {"frame": 47, "position": [0.2, 0.1, 0.07], "rotation": [0, 0, 45]},
+        ]
+        light = self.job["lights"][0]
+        light["motion"] = [
+            {"frame": 0, "power": light["power"], "color": light["color"]},
+            {"frame": 47, "power": 90, "color": [0.7, 0.8, 1]},
+        ]
+        validate(self.job)
+        return camera["keys"]
+
+    def test_continuous_camera_crosses_keys_without_stops_or_overshoot(self):
+        keys = self.animated()
+        for mode in ("continuous", "ease"):
+            def lens(f):
+                return camera_at(keys, f, mode)["lens"]
+            self.assertEqual(lens(16), 49)
+            self.assertEqual(lens(47), 56)
+            left = (lens(16) - lens(15.999)) * 1000
+            right = (lens(16.001) - lens(16)) * 1000
+            self.assertAlmostEqual(left, right, places=4)
+            if mode == "continuous":
+                self.assertGreater(left, 0.2)
+            else:
+                self.assertLess(left, 0.001)
+        keys[1]["lens"] = 103
+        keys[1]["focus"] = 0.12
+        for frame in range(48):
+            pose = camera_at(keys, frame, "continuous")
+            self.assertTrue(43 <= pose["lens"] <= 103)
+            self.assertGreaterEqual(pose["focus"], 0.12)
+
+    def test_conflicting_animation_requires_correction(self):
+        self.animated()
+        for change in (
+            lambda j: j["camera"].update(interpolation="arbitrary"),
+            lambda j: j["objects"][1].update(spin=5),
+            lambda j: j["objects"][1]["motion"][0].update(frame=1),
+            lambda j: j["objects"][1]["motion"][1].update(frame=46),
+            lambda j: j["objects"][1]["motion"][0].update(position=[1, 1, 1]),
+            lambda j: j["lights"][0]["motion"][1].update(power=-1),
+        ):
+            job = deepcopy(self.job)
+            change(job)
+            with self.assertRaises(ValueError):
+                validate(job)
+
     def test_drop_conserves_contact_and_loses_energy(self):
         impact = (2 / 9.81) ** 0.5
         self.assertAlmostEqual(drop_at(1, impact, 0.5), 0)
@@ -67,6 +121,7 @@ class SceneTests(unittest.TestCase):
     )
     def test_cycles_and_passes(self):
         with tempfile.TemporaryDirectory() as root:
+            self.animated()
             self.job.update(width=160, height=90)
             self.job["objects"].append(
                 {

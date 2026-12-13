@@ -49,7 +49,8 @@ def validate(job):
         integer(job[dim], 16, 4096, dim)
         check(job[dim] % 2 == 0, dim)
     camera = job["camera"]
-    fields(camera, ["keys", "fstop"])
+    fields(camera, ["keys", "fstop"], ["interpolation"])
+    check(camera.get("interpolation", "ease") in ("ease", "continuous"), "camera interpolation")
     number(camera["fstop"], 0.1, 128, "fstop")
     keys = camera["keys"]
     check(isinstance(keys, list) and 2 <= len(keys) <= 128, "camera keys")
@@ -94,6 +95,7 @@ def validate(job):
                         "spin",
                         "drop",
                         "mesh",
+                        "motion",
                     ],
                 )
                 check(obj["shape"] in ["cube", "cylinder", "sphere", "mesh"], "shape")
@@ -134,45 +136,97 @@ def validate(job):
                         "floor",
                     )
             else:
-                fields(obj, ["id", "position", "target", "color", "power", "size"])
+                fields(obj, ["id", "position", "target", "color", "power", "size"], ["motion"])
                 vector(obj["target"], "light target")
                 check(obj["target"] != obj["position"], "light direction")
                 number(obj["power"], 0, 100000, "power")
                 number(obj["size"], 0.001, 1000, "size")
+            if "motion" in obj:
+                seq = obj["motion"]
+                check(type(seq) is list and 2 <= len(seq) <= 128, "motion keys")
+                prev = -1
+                if kind == "objects":
+                    check("spin" not in obj and "drop" not in obj, "conflicting motion")
+                for key in seq:
+                    if kind == "objects":
+                        fields(key, ["frame", "position", "rotation"])
+                        vector(key["position"], "motion position")
+                        vector(key["rotation"], "motion rotation")
+                    else:
+                        fields(key, ["frame", "power", "color"])
+                        number(key["power"], 0, 100000, "power")
+                        vector(key["color"], "color", 0, 1)
+                    prev = integer(key["frame"], prev + 1, count - 1, "motion frame")
+                check(seq[0]["frame"] == 0 and prev == count - 1, "motion coverage")
+                if kind == "objects":
+                    check(seq[0]["position"] == obj["position"], "initial position")
+                    check(seq[0]["rotation"] == obj.get("rotation", [0, 0, 0]), "initial rotation")
+                else:
+                    check(seq[0]["power"] == obj["power"], "initial power")
+                    check(seq[0]["color"] == obj["color"], "initial color")
             vector(obj["color"], "color", 0, 1)
             vector(obj["position"], "position")
 
 
-def camera_at(keys, frame):
-    """Interpolate an orbit, dolly, crane and the point of interest together."""
-    a, b = next(
-        (a, b) for a, b in itertools.pairwise(keys) if a["frame"] <= frame <= b["frame"]
-    )
-    t = (frame - a["frame"]) / (b["frame"] - a["frame"])
-    t = t * t * (3 - 2 * t)
+def interpolate(keys, frame, mode="continuous"):
+    """Time-weighted monotone cubic tangents with resting endpoints."""
+    i = next(i for i in range(len(keys) - 1) if frame <= keys[i + 1]["frame"])
+    a, b = keys[i : i + 2]
+    duration = b["frame"] - a["frame"]
+    t = (frame - a["frame"]) / duration
 
-    def mix(x, y):
-        return x + (y - x) * t
+    def tangent(j, channel):
+        if mode != "continuous" or j == 0 or j == len(keys) - 1:
+            return 0
+        left, mid, right = keys[j - 1 : j + 2]
+        before = mid["frame"] - left["frame"]
+        after = right["frame"] - mid["frame"]
+        x = (channel(mid) - channel(left)) / before
+        y = (channel(right) - channel(mid)) / after
+        if x * y <= 0:
+            return 0
+        w1, w2 = 2 * after + before, after + 2 * before
+        return (w1 + w2) / (w1 / x + w2 / y)
 
-    target = tuple(map(mix, a["target"], b["target"]))
-    theta = math.radians(mix(a["angle"], b["angle"]))
-    radius = mix(a["radius"], b["radius"])
-    height = mix(a["height"], b["height"])
+    def mix(channel):
+        x, y = channel(a), channel(b)
+        if t == 0 or t == 1:
+            return x if t == 0 else y
+        value = x + (y - x) * (t * t * (3 - 2 * t))
+        value += duration * t * (1 - t) * (
+            (1 - t) * tangent(i, channel) - t * tangent(i + 1, channel)
+        )
+        return min(max(value, min(x, y)), max(x, y))
+
+    return mix
+
+
+def camera_at(keys, frame, mode="ease"):
+    """Orbit, dolly, crane, rack focus and roll share the shot clock."""
+    mix = interpolate(keys, frame, mode)
+    target = tuple(mix(lambda k: k["target"][axis]) for axis in range(3))
+    theta = math.radians(mix(lambda k: k["angle"]))
+    radius = mix(lambda k: k["radius"])
+    height = mix(lambda k: k["height"])
     origin = (
         target[0] + radius * math.sin(theta),
         target[1] - radius * math.cos(theta),
         target[2] + height,
     )
     focus = math.hypot(radius, height)
-    if "focus" in a or "focus" in b:
-        focus = mix(
-            *(k.get("focus", math.hypot(k["radius"], k["height"])) for k in (a, b))
+    if mode == "continuous" and any("focus" in k for k in keys):
+        focus = mix(lambda k: k.get("focus", math.hypot(k["radius"], k["height"])))
+    elif mode == "ease":
+        a, b = next(
+            (a, b) for a, b in itertools.pairwise(keys) if a["frame"] <= frame <= b["frame"]
         )
+        if "focus" in a or "focus" in b:
+            focus = mix(lambda k: k.get("focus", math.hypot(k["radius"], k["height"])))
     return {
         "origin": origin,
         "target": target,
-        "lens": mix(a["lens"], b["lens"]),
-        "roll": mix(a.get("roll", 0), b.get("roll", 0)),
+        "lens": mix(lambda k: k["lens"]),
+        "roll": mix(lambda k: k.get("roll", 0)),
         "focus": focus,
     }
 
@@ -267,6 +321,14 @@ def build(job, samples):
         ob.data.materials.append(mat)
         z_angle = ob.rotation_euler.z
         for f in range(job["frames"]):
+            if "motion" in spec:
+                mix = interpolate(spec["motion"], f)
+                ob.location = tuple(mix(lambda key: key["position"][n]) for n in range(3))
+                ob.rotation_euler = tuple(
+                    math.radians(mix(lambda key: key["rotation"][n])) for n in range(3)
+                )
+                ob.keyframe_insert("location", frame=f + 1)
+                ob.keyframe_insert("rotation_euler", frame=f + 1)
             if "spin" in spec:
                 ob.rotation_euler.z = z_angle + math.radians(spec["spin"]) * f / (
                     job["frames"] - 1
@@ -294,6 +356,14 @@ def build(job, samples):
             (Vector(spec["target"]) - ob.location).to_track_quat("-Z", "Y").to_euler()
         )
 
+        if "motion" in spec:
+            for f in range(job["frames"]):
+                mix = interpolate(spec["motion"], f)
+                light.energy = mix(lambda key: key["power"])
+                light.color = tuple(mix(lambda key: key["color"][n]) for n in range(3))
+                light.keyframe_insert("energy", frame=f + 1)
+                light.keyframe_insert("color", frame=f + 1)
+
     lens = bpy.data.cameras.new("camera")
     cam = scene.camera = link("camera", lens)
     cam.rotation_mode = "QUATERNION"
@@ -302,7 +372,7 @@ def build(job, samples):
     poses = []
     previous = None
     for f in range(job["frames"]):
-        pose = camera_at(job["camera"]["keys"], f)
+        pose = camera_at(job["camera"]["keys"], f, job["camera"].get("interpolation", "ease"))
         poses.append(pose)
         cam.location = pose["origin"]
         orientation = (Vector(pose["target"]) - cam.location).to_track_quat("-Z", "Y")
