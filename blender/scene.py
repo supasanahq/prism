@@ -108,12 +108,13 @@ def validate(job):
                 check(("mesh" in obj) == (obj["shape"] == "mesh"), "mesh")
                 if "mesh" in obj:
                     mesh = obj["mesh"]
-                    fields(mesh, ["vertices", "triangles"])
+                    fields(mesh, ["vertices", "triangles"], ["smooth_faces"])
                     for key in ("vertices", "triangles"):
                         check(
                             type(mesh[key]) is list and 1 <= len(mesh[key]) <= 100000,
                             key,
                         )
+                    integer(mesh.get("smooth_faces", 0), 0, len(mesh["triangles"]), "smooth faces")
                     for vertex in mesh["vertices"]:
                         vector(vertex, "vertex")
                     for face in mesh["triangles"]:
@@ -286,6 +287,9 @@ def build(job, samples):
             mesh = bpy.data.meshes.new(name)
             mesh.from_pydata(spec["mesh"]["vertices"], [], spec["mesh"]["triangles"])
             mesh.update()
+            # Preserve hard cap edges and old flat-shaded imports.
+            for index in range(spec["mesh"].get("smooth_faces", 0)):
+                mesh.polygons[index].use_smooth = True
             ob = link(name, mesh)
             ob.scale = spec["size"]
         else:

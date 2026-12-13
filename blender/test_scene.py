@@ -103,6 +103,10 @@ class SceneTests(unittest.TestCase):
             lambda j: j.update(script="code.py"),
             lambda j: j["objects"][0].update(path="model.py"),
             lambda j: j.update(width=20000),
+            lambda j: j["objects"][0].update(
+                shape="mesh", mesh={"vertices": [[0,0,0], [1,0,0], [0,1,0]],
+                "triangles": [[0,1,2]], "smooth_faces": 2}
+            ),
             lambda j: j["objects"][0].update(id="orb"),
             lambda j: j["lights"][0].update(power=float("inf")),
             lambda j: j["camera"]["keys"][1].update(frame=0),
@@ -131,6 +135,7 @@ class SceneTests(unittest.TestCase):
                     "size": [1, 1, 1],
                     "position": [-1, 0, 0],
                     "mesh": {
+                        "smooth_faces": 1,
                         "vertices": [[0, 0, 0], [1, 0, 0], [0, 0, 1]],
                         "triangles": [[0, 1, 2]],
                     },
