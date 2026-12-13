@@ -1,0 +1,47 @@
+{
+  "product": "Prism by Halleyfy",
+  "version": "0.1.0-dev.4",
+  "protocol": 1,
+  "source": "9a7a61c2fd718802e9883b7d24e534d2de2971f1",
+  "platform": "darwin-arm64",
+  "tested_node": "24.19.0",
+  "artifacts": {
+    "prism-0.1.0-dev.4-darwin-arm64.zip": {
+      "sha256": "bb36c7815ebbd7fcdfc2746fe5f0e2541a5a88f94431f4644f319719c45f4f17",
+      "bytes": 1520240
+    },
+    "halleyfy-prism-0.1.0-dev.4.tgz": {
+      "sha256": "ad59cac8a089e37ef76fe9f782c16173221ef516cc5e123d2f28e7c1214792a0",
+      "bytes": 31221
+    }
+  },
+  "components": {
+    "runtime": {
+      "manifest": "ee339c6e36bc12a737033beb7dc796e16184b3ab23162cdd16d97d16266676c9",
+      "bytes": 108587,
+      "files": 19
+    },
+    "renderer": {
+      "manifest": "c8dc1a8c33b3ca5605d2eadbc3404272fa676546c6957fd0c74d6230ebf96306",
+      "bytes": 5306816,
+      "files": 11
+    },
+    "image": {
+      "manifest": "c0cf0ac9acd3af6789f2c4c20486847ad0ff194b9605ed1058039a605f657b6e",
+      "bytes": 18828475,
+      "files": 11
+    },
+    "product": {
+      "manifest": "5828d85512931fc6ea45f7a826a89290df724504469e49f056ede5b43882246e",
+      "bytes": 55548973,
+      "files": 15
+    },
+    "portrait": {
+      "manifest": "f8daf10178f18f54543ce5249bf53996eab22b196fdfe4f83b095e5c99395517",
+      "bytes": 226971765,
+      "files": 15
+    }
+  },
+  "setup": "Verify archive SHA-256 against this signed record before extraction. Follow README.md in the ZIP. Use a matching host with protocol 1 and these manifest digests.",
+  "external": "Supply compatible Chrome headless shell, FFmpeg and FFprobe separately. Photo recipes require separately approved native archives. Product and portrait also require licensed weights. No native libraries, media or weights are distributed."
+}
