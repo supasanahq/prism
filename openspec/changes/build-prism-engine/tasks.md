@@ -34,7 +34,7 @@
 - [x] 4.3 Implement multitrack sound, synchronization, gain, fades, ducking and normalization. Test a known signal, a narration swap and unchanged source audio.
 - [x] 4.4 Add editable timed captions, sidecars, burn-in and locale variants. Verify Unicode wrapping, overflow and timing against both short and long narration.
 - [x] 4.5 Implement MP4, WebM and GIF exports, snapshots, progress, cancellation and safe replacement. Document format limits and test decoded streams, alpha support, frame count and cleanup.
-- [ ] 4.6 Document and run an offline harness example from an approved packshot, mask, font, voice and music. Verify a 1080 × 1350 poster, a 450-frame 1080 × 1920 reel at 30 fps, a matching frame-360 poster and a revision with changed text, logo size and music gain. Require zero network attempts and unchanged protected pixels before encoding.
+- [x] 4.6 Document and run an offline harness example from an approved packshot, mask, font, voice and music. Verify a 1080 × 1350 poster, a 450-frame 1080 × 1920 reel at 30 fps, a matching frame-360 poster and a revision with changed text, logo size and music gain. Require zero network attempts and unchanged protected pixels before encoding.
 
 ## 5. Review and distribute
 
@@ -42,4 +42,4 @@
 - [x] 5.2 Add reference comparisons, protected-region diffs and timestamped contact sheets. Verify a damaged label yields the expected region and frame without uploading.
 - [x] 5.3 Adapt the fork's preview into a Prism-branded local reviewer with scrubbing, layer selection, comparison and feedback export. Test session isolation, closure, keyboard controls, visible focus, contrast and reduced motion.
 - [x] 5.4 Document review handoff and demonstrate comparing two revisions and exporting frame feedback offline without changing the source.
-- [ ] 5.5 Build, test and inspect a packed release for supported platforms, notices, provenance and integrity. Prove an interrupted install rolls back and publish verified artifacts and compatibility notes through the authorized release flow.
+- [x] 5.5 Build, test and inspect a packed release for supported platforms, notices, provenance and integrity. Prove an interrupted install rolls back and publish verified artifacts and compatibility notes through the authorized release flow.

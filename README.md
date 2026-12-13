@@ -1,6 +1,14 @@
 # Prism by Halleyfy
 
-An open-source local creative runtime for agent harnesses. Prism is in development. Its first milestone is an editable product poster and a matching short video made from the same source.
+Prism lets an agent turn one editable project into a poster and a matching short video. Run it locally from an existing agent harness. Keep original media, inspect a frame, revise the headline or audio mix and restore earlier versions without another generation charge.
+
+## Try the preview
+
+Use the [Apple silicon kit](https://github.com/supasanahq/prism/releases/tag/v0.1.0-dev.4) with Halleyfy CLI 0.3.0 and Node 24.19.0. Check the ZIP against the [signed SHA-256 record](https://github.com/supasanahq/prism/blob/9ea7d95a53d57036e78605c5589f8f79e26bdd26/docs/releases/prism-0.1.0-dev.4.json) before extracting it. Start with `halleyfy capabilities --offline --json`. Follow the kit README to preview installation sizes and activate only the requested components.
+
+The ZIP contains the runtime, renderer and photo setup recipes. Bring the [pinned browser and media tools](docs/prism-renderer.md) separately. [Photo editing and automatic masks](docs/prism-image.md) require additional packages and, for masks, authorized model weights. A missing component stops the operation. Local work needs no service account.
+
+Give your agent a fresh copy of the [editable example](https://halleyfy.com/gallery) and ask it to validate the revision, render the poster and report its path and checks. The [perfume example](examples/prism-perfume/README.md) explains the verification procedure.
 
 ## Available today in this checkout
 
@@ -12,7 +20,7 @@ node runtime/bin/prism.mjs components
 node --test runtime/tests/*.test.mjs
 ```
 
-The [agent protocol](runtime/contracts/protocol.md) exposes version negotiation, local component discovery, asset checks and [editable projects](runtime/contracts/projects.md). The [runtime guide](runtime/README.md) explains how to inspect, install, roll back and remove an optional component. Media creation and rendering are still under development. The active runtime advertises only operations it can run.
+The [agent protocol](runtime/contracts/protocol.md) exposes version negotiation, local component discovery, asset checks and [editable projects](runtime/contracts/projects.md). The [runtime guide](runtime/README.md) explains how to inspect, install, roll back and remove an optional component. The active runtime reports the operations available with your installed components.
 
 [Two authoring modes](docs/prism-authoring.md) explains how to work with the declarative document and how to archive separately approved custom sources. Custom scripts cannot execute in this build.
 
