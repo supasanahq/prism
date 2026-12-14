@@ -5,7 +5,20 @@ import { homedir } from "node:os";
 import { join, dirname, resolve } from "node:path";
 import { pipeline } from "node:stream/promises";
 
-const names = ["runtime", "renderer", "image", "ffmpeg", "browser", "portrait", "product"];
+const supported = ["runtime", "renderer", "image", "ffmpeg", "browser"];
+const retired = ["portrait", "product"];
+const names = [...supported, ...retired];
+
+// A legacy release may only be inspected or explicitly removed. Reject it
+// before looking at a supplied file path or walking any managed installation.
+function requireSupported(name) {
+  if (retired.includes(name))
+    throw new ComponentError(
+      "component_retired",
+      "Use an approved mask offline or request separately authorized isolation through Halleyfy.",
+    );
+  requireValue(supported.includes(name));
+}
 const platform = process.platform + "-" + process.arch;
 const digest = /^[a-f0-9]{64}$/;
 const sha = (data) => createHash("sha256").update(data).digest("hex");
@@ -171,7 +184,8 @@ async function inspect(dir, name, id, full = false) {
 
 // Hosts supply pins from their own release catalog, never from project input.
 export async function verifiedRuntime(pins, component = "runtime") {
-  requireValue(["runtime", "renderer", "image", "portrait", "product"].includes(component));
+  requireSupported(component);
+  requireValue(["runtime", "renderer", "image"].includes(component));
   const dir = await root(component);
   const current = dir && (await readState(dir));
   requireValue(current?.active, component + "_missing");
@@ -188,7 +202,9 @@ export async function discover() {
       installed: false,
       bytes: null,
       platform,
-      setup: "prism setup " + name + " DIRECTORY MANIFEST_SHA256",
+      ...(retired.includes(name)
+        ? { retired: true }
+        : { setup: "prism setup " + name + " DIRECTORY MANIFEST_SHA256" }),
     };
     try {
       const dir = await root(name);
@@ -198,13 +214,14 @@ export async function discover() {
     } catch {
       item.error = "invalid_installation";
     }
-    result.push(item);
+    if (!retired.includes(name) || item.installed) result.push(item);
   }
   return result;
 }
 
 async function plan(name, source, expected, publicKey) {
-  requireValue(validName(name) && validDigest(expected));
+  requireSupported(name);
+  requireValue(validDigest(expected));
   source = resolve(source);
   requireValue(await directory(source), "unsafe_path");
   const bytes = await smallFile(join(source, "component.json"));
@@ -253,6 +270,7 @@ export async function setup(name, source, expected, { preview = false, publicKey
   return { ...info, installed: true };
 }
 export async function rollback(name) {
+  requireSupported(name);
   const dir = await root(name);
   const current = dir && (await readState(dir));
   requireValue(current?.previous, "no_previous_release");
@@ -282,6 +300,7 @@ export async function componentCommand(args) {
   const [op, name, source, expected] = args;
   if (op === "components" && args.length === 1) return discover();
   if (op === "remove" && args.length === 2) return remove(name);
+  if (["plan", "setup", "rollback"].includes(op)) requireSupported(name);
   if (op === "rollback" && args.length === 2) return rollback(name);
   if ((op === "setup" || op === "plan") && args.length === 4)
     return setup(name, source, expected, { preview: op === "plan" });

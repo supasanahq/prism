@@ -6,7 +6,7 @@ import { Readable } from "node:stream";
 import { mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { requests, MAX_BYTES } from "../src/protocol.mjs";
+import { requests, validate, MAX_BYTES } from "../src/protocol.mjs";
 import examples from "../contracts/examples.json" with { type: "json" };
 
 const cli = fileURLToPath(new URL("../bin/prism.mjs", import.meta.url));
@@ -82,4 +82,12 @@ test("CLI reports a stable failure without echoing user input", () => {
   assert.equal(result.status, 2);
   assert.equal(JSON.parse(result.stdout).error.code, "unknown_operation");
   assert.ok(!result.stdout.includes("private-value"));
+});
+
+test("a retired extraction never becomes an implicit upload or a new operation", () => {
+  const request = { id: "legacy", protocol: 1, op: "image.cutout", params: { subject: "product" } };
+  const error = validate(request).error;
+  assert.equal(error.code, "local_model_retired");
+  assert.match(error.remedy, /mask.*Halleyfy/);
+  assert.equal(error.retryable, false);
 });

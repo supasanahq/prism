@@ -51,6 +51,15 @@ export function validate(request, available = operations) {
       "Negotiate protocol 1 or install a compatible release.",
     );
   }
+  if (request.op === "image.cutout") {
+    return failure(
+      id,
+      "local_model_retired",
+      "op",
+      "Local image AI has been retired.",
+      "Use an approved mask offline or request separately authorized isolation through Halleyfy.",
+    );
+  }
   if (typeof request.op !== "string" || !Object.hasOwn(available, request.op)) {
     return failure(
       id,

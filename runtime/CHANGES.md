@@ -34,3 +34,8 @@ Each subsequent upstream sync requires a revision entry with the changed files, 
 
 - Separate the portable project runtime from the platform-specific renderer, Sharp and ONNX components. Add locked tool downloads and platform-specific recipes for macOS, Linux and Windows.
 - Support an isolated container renderer. Keep native browser sandboxing and the local-only protocol. Include no third-party executables or mask weights in distribution recipes.
+
+## 0.1.1 development
+
+- Retired local portrait and product inference, installation and rollback. Existing model installations can be removed explicitly. Supplied masks continue to work offline.
+- Added deterministic still editing, preview, comparison and saved selections. The runtime and native image worker perform no AI inference or network requests.

@@ -34,27 +34,8 @@ The edit order is fixed. Omit unneeded steps.
 
 The result includes the source, mask and recipe digests and a relative output path in renders. A second export of the same request fails with output_exists. Direct edits of a locked foreground or its mask are refused. Export a separate background and keep the approved foreground in the composition.
 
-## Optional subject extraction
+## Masks and hosted isolation
 
-The regular image component handles existing alpha masks. It contains no ONNX Runtime or model. The two optional workers accept only image.cutout with base, asset and subject. A successful response describes a separate draft alpha PNG with coverage, source and model digests and review_required true. Check the edges before importing the mask. The source remains untouched. Remote reconstruction is a separate host operation with an authorized quote.
+Reuse a reviewed alpha mask at the oriented source dimensions. For a new selection, see [still operations](prism-still.md). Review the overlay, the fully opaque subject and partially transparent edges on light, dark and intended backgrounds. Keep a separate copy of the approved original.
 
-| Subject | Evaluation file | Bytes | Intended input |
-| --- | --- | ---: | --- |
-| portrait | [u2net_human_seg.onnx](https://github.com/danielgatis/rembg/blob/main/rembg/sessions/u2net_human_seg.py) | 175,997,641 | A photograph of a person |
-| product | [u2netp.onnx](https://github.com/danielgatis/rembg/blob/main/rembg/sessions/u2netp.py) | 4,574,861 | One distinct foreground object against a simple backdrop |
-
-These are separate opt-in development components. Each includes its own native dependencies for independent rollback and removal. Neither has permission to download anything. The operator must supply the corresponding file from the [rembg release](https://github.com/danielgatis/rembg/releases/tag/v0.0.0), verify [the pins](../image/models.json) and confirm rights for the intended use before setup. See [the original U²-Net work](https://github.com/xuebinqin/U-2-Net), its [source license](https://github.com/xuebinqin/U-2-Net/blob/master/LICENSE), [rembg](https://github.com/danielgatis/rembg) and [ONNX Runtime](https://github.com/microsoft/onnxruntime/blob/v1.21.1/LICENSE). Source licenses alone do not establish redistribution rights for weights, datasets or customer images. Weights and evaluation photos stay out of version control and public releases pending review.
-
-The portrait worker expects a human photograph. A stylized illustration failed the center coverage test. Fine hair can be lost. Product inference estimates salience and cannot determine the intended subject, distinguish a label from similar surroundings, recover glass transparency or guarantee preservation of a shadow. These subject choices are supplied by the caller. Use an approved mask for ambiguous images. Mismatched workers and missing weights fail with a remedy and zero remote calls.
-
-For optional evaluations set WEIGHTS to a private directory containing the approved files and PRISM_TEST_PHOTO to the [scikit-image 0.24.0 astronaut fixture](https://raw.githubusercontent.com/scikit-image/scikit-image/v0.24.0/skimage/data/astronaut.png) described in the [public-domain dataset notes](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut). The test checks the upstream hash. Use a new directory for each candidate.
-
-```sh
-export PRISM_TEST_PRODUCT="$(mktemp -d)/product"
-export PRISM_TEST_PORTRAIT="$(mktemp -d)/portrait"
-node image/build.mjs "$PRISM_TEST_PRODUCT" product "$WEIGHTS/u2netp.onnx"
-node image/build.mjs "$PRISM_TEST_PORTRAIT" portrait "$WEIGHTS/u2net_human_seg.onnx"
-node --import ./packages/producer/scripts/no-network.mjs --test image/*.test.mjs
-```
-
-Check the published release manifest independently before any installation. The setup command takes component name, directory and reviewed manifest SHA-256. Use `prism plan product DIRECTORY SHA256` for the itemized preview, `prism setup product DIRECTORY SHA256` for activation, and `prism remove product` for removal. Use portrait for a person. None of these candidates has been published.
+Automatic background removal runs through Halleyfy after the host obtains authority to transfer the source and spend the quoted amount. This component never contacts a provider. The old `image.cutout` segmentation request and local model setup are retired. A project with a previously saved mask can still use it offline. See [cleanup instructions](../runtime/README.md#retired-segmentation-components) for old installations.

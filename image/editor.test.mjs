@@ -101,7 +101,7 @@ test("an agent can refine, review, composite and grade verified assets without l
   ]);
   assert.equal(cap.data.operations["image.still"].uploads, false);
   assert(!cap.data.operations["image.cutout"]);
-  assert.equal(retired.error.code, "unknown_operation");
+  assert.equal(retired.error.code, "local_model_retired");
   assert.deepEqual(prepare.data, preparedAgain.data);
   const inspected = await inspectPhoto(file(prepare));
   assert.deepEqual([inspected.width, inspected.height, inspected.metadata], [12, 8, []]);

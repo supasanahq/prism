@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createHash, generateKeyPairSync, sign } from "node:crypto";
 import {
   mkdtempSync,
+  renameSync,
   writeFileSync,
   mkdirSync,
   readFileSync,
@@ -14,7 +15,7 @@ import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
-import { setup } from "../src/components.mjs";
+import { setup, verifiedRuntime } from "../src/components.mjs";
 
 const hash = (data) => createHash("sha256").update(data).digest("hex");
 function project(t) {
@@ -116,4 +117,32 @@ test("a host-provided trust key rejects forged component manifests", async (t) =
   assert.equal((await setup("image", source, pin, options)).digest, pin);
   writeFileSync(join(source, "component.sig"), Buffer.alloc(64));
   await assert.rejects(setup("image", source, pin, options), { code: "invalid_signature" });
+});
+
+test("legacy segmentation workers are inert and remain explicitly removable", async (t) => {
+  const { run, fixture, home } = project(t);
+  const supported = ["runtime", "renderer", "image", "ffmpeg", "browser"];
+  const names = () => run("components").map((item) => item.component);
+  assert.deepEqual(names(), supported);
+  writeFileSync(join(home, "approved-mask.png"), "saved");
+  for (const component of ["portrait", "product"]) {
+    const [source, digest] = fixture(component, { component });
+    const dir = join(home, ".halleyfy", "prism", "components", component);
+    mkdirSync(dir, { recursive: true });
+    renameSync(source, join(dir, digest));
+    writeFileSync(join(dir, "current.json"), JSON.stringify({ active: digest, previous: null }));
+    const item = run("components").find((entry) => entry.component === component);
+    assert.ok(item.installed && item.retired);
+    assert.ok(!("setup" in item));
+    for (const command of ["plan", "setup", "rollback"]) {
+      const error = run(command, component, ...(command === "rollback" ? [] : [source, digest]));
+      assert.equal(error.code, "component_retired");
+      assert.match(error.remedy, /mask.*Halleyfy/);
+    }
+    await assert.rejects(verifiedRuntime([digest], component), { code: "component_retired" });
+    assert.ok(names().includes(component));
+    assert.deepEqual(run("remove", component), { component, installed: false });
+    assert.deepEqual(names(), supported);
+    assert.equal(readFileSync(join(home, "approved-mask.png"), "utf8"), "saved");
+  }
 });

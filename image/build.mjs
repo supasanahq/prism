@@ -9,14 +9,13 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const out = resolve(process.argv[2]);
 const platform = process.env.PRISM_BUILD_TARGET ?? process.platform + "-" + process.arch;
 assert(["darwin-arm64", "darwin-x64", "linux-arm64", "linux-x64", "win32-x64"].includes(platform));
-const [os, arch] = platform.split("-");
+const [os] = platform.split("-");
 const windows = os === "win32";
 assert(!existsSync(out), "Use a new private staging directory.");
 const read = (path) =>
   readFileSync(
     join(
-      process.env.PRISM_NATIVE_ROOT &&
-        /^node_modules\/(@img\/sharp-|onnxruntime-node\/bin)/.test(path)
+      process.env.PRISM_NATIVE_ROOT && path.startsWith("node_modules/@img/sharp-")
         ? process.env.PRISM_NATIVE_ROOT
         : root,
       path,
@@ -29,18 +28,10 @@ const dep = (id) => "node_modules/" + id + "/";
 const addon = "@img/sharp-" + platform,
   vips = windows ? addon : "@img/sharp-libvips-" + platform;
 const dependencies = ["sharp", "detect-libc", "@img/colour", addon, ...(windows ? [] : [vips])];
-const component = process.argv[3] ?? "image";
-const models = JSON.parse(read("image/models.json"));
-assert(component === "image" || Object.hasOwn(models, component));
-const model = models[component];
-let weights;
-if (model) {
-  assert(process.argv.length === 5, "Specify a local, approved weights file.");
-  weights = readFileSync(process.argv[4]);
-  assert.equal(weights.length, model.bytes);
-  assert.equal(sha(weights), model.sha256);
-  dependencies.push("onnxruntime-node", "onnxruntime-common");
-}
+assert(
+  process.argv.length === 3 || (process.argv.length === 4 && process.argv[3] === "image"),
+  "Only the image component is available. Use a supplied mask or hosted Halleyfy isolation.",
+);
 const inventory = dependencies.map((name) => {
   const { version, license, repository } = JSON.parse(read(dep(name) + "package.json"));
   return { name, version, license, repository };
@@ -70,32 +61,12 @@ const result = await build({
   target: "node22",
   metafile: true,
   banner: {
-    js: 'import {createRequire as prismRequire} from "node:module"; const require = prismRequire(import.meta.url), prismNative = require;',
+    js: 'import {createRequire as prismRequire} from "node:module"; const require = prismRequire(import.meta.url);',
   },
   plugins: [
     {
       name: "fixed-binding",
       setup(builder) {
-        if (model) {
-          builder.onLoad({ filter: /\/image\/optional\.mjs$/ }, ({ path }) => ({
-            resolveDir: dirname(path),
-            contents:
-              'export const component="' + component + '";export {segment} from "./segment.mjs";',
-          }));
-          builder.onLoad({ filter: /\/onnxruntime-node\/dist\/binding\.js$/ }, ({ path }) => {
-            const source = readFileSync(path, "utf8");
-            const binding = source.match(
-              /require\(`\.\.\/bin\/napi-v3\/.*?onnxruntime_binding\.node`\)/,
-            )?.[0];
-            assert(binding);
-            return {
-              contents: source.replace(
-                binding,
-                'prismNative("../vendor/ort/onnxruntime_binding.node")',
-              ),
-            };
-          });
-        }
         // Utility reads only the version. Exclude package scripts and development-only tooling.
         builder.onLoad({ filter: /\/sharp\/package\.json$/ }, () => ({
           loader: "json",
@@ -137,7 +108,10 @@ for (const path of Object.keys(result.metafile.inputs)) {
 }
 const bundle = result.outputFiles[0];
 assert(bundle.text.includes("../" + native));
-assert.doesNotMatch(bundle.text, /\/Users\/|sharp-wasm32|sharp-libvips-dev|posthog|phc_/i);
+assert.doesNotMatch(
+  bundle.text,
+  /\/Users\/|sharp-wasm32|sharp-libvips-dev|onnxruntime|u2net|posthog|phc_/i,
+);
 mkdirSync(out, { mode: 0o700 });
 const files = [];
 function add(path, data, executable = false) {
@@ -154,23 +128,6 @@ for (const library of libraries)
     read(dep(vips) + "lib/" + library),
   );
 for (const file of ["NOTICE", "LICENSE", "CHANGES.md"]) add(file, read("runtime/" + file));
-if (model) {
-  for (const id of inventory.slice(windows ? 4 : 5)) assert.equal(id.version, "1.21.1");
-  for (const file of [
-    "onnxruntime_binding.node",
-    ...(windows
-      ? ["onnxruntime.dll", "DirectML.dll"]
-      : os === "linux"
-        ? ["libonnxruntime.so.1", ...(arch === "x64" ? ["libonnxruntime_providers_shared.so"] : [])]
-        : ["libonnxruntime.1.21.1.dylib"]),
-  ])
-    add(
-      "vendor/ort/" + file,
-      read(dep("onnxruntime-node") + "bin/napi-v3/" + os + "/" + arch + "/" + file),
-    );
-  add("licenses/onnxruntime.txt", read("image/licenses/onnxruntime-1.21.1.txt"));
-  add("weights/" + model.filename, weights);
-}
 for (const id of dependencies.slice(0, 4))
   add(
     "licenses/" + id.replace("@img/", "img-") + ".txt",
@@ -180,7 +137,6 @@ add(
   "dependency-review.json",
   json({
     inventory,
-    model,
     versions,
     modified: "Pinned Sharp native binding and version lookup. No dynamic module discovery.",
     distribution:
@@ -189,7 +145,7 @@ add(
 );
 const manifest = json({
   format: 1,
-  component,
+  component: "image",
   platform,
   protocol: 1,
   version: pkg.version,
@@ -202,6 +158,6 @@ console.log(
     digest: sha(manifest),
     published: false,
     bytes: files.reduce((sum, f) => sum + f.bytes, 0),
-    review: model ? [vips, "onnxruntime-node", model.filename] : [vips],
+    review: [vips],
   }),
 );

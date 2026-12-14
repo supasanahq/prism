@@ -14,21 +14,27 @@ The example is a geometry fixture with a fade, separate poster layout and a 15-s
 
 ## Operation contract
 
-| Operation | Parameters | Result |
-| --- | --- | --- |
-| `project.init` | Optional id, document or template | New document, initial revision and history snapshot. Refuses replacement |
-| `project.inspect` | Empty | Current revision and document. Use this to diagnose missing media |
-| `project.validate` | Optional document | Revision, verified asset count and declared font digests. The renderer separately decodes fonts before capture |
-| `project.edit` | base and edits | New revision and previous digest. Each edit selects a layer, output, caption, poster or track by id and replaces only the fields in set |
-| `project.split` | base, layer, frame and right | Split an unkeyed video layer at the first frame of the new right-hand layer and preserve its source time |
-| `project.restore` | base and revision | Revalidates the original snapshot and assets and activates it, retaining later snapshots |
-| `project.import` | base and asset | Copies approved bytes to a digest path and registers the reference |
-| `project.export` | base | New directory containing only prism.json, assets.json and declared authorized files |
+| Operation          | Parameters                        | Result                                                                                                                                  |
+| ------------------ | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `project.init`     | Optional id, document or template | New document, initial revision and history snapshot. Refuses replacement                                                                |
+| `project.inspect`  | Empty                             | Current revision and document. Use this to diagnose missing media                                                                       |
+| `project.validate` | Optional document                 | Revision, verified asset count and declared font digests. The renderer separately decodes fonts before capture                          |
+| `project.edit`     | base and edits                    | New revision and previous digest. Each edit selects a layer, output, caption, poster or track by id and replaces only the fields in set |
+| `project.split`    | base, layer, frame and right      | Split an unkeyed video layer at the first frame of the new right-hand layer and preserve its source time                                |
+| `project.restore`  | base and revision                 | Revalidates the original snapshot and assets and activates it, retaining later snapshots                                                |
+| `project.import`   | base and asset                    | Copies approved bytes to a digest path and registers the reference                                                                      |
+| `project.still`    | base and asset ID                 | Accept the reviewed mask for this project revision                                                                                      |
+| `project.export`   | base                              | New directory containing only prism.json, assets.json and declared authorized files                                                     |
 
 Use the exact current revision for `base`. Example for an unlocked layer, substituting the digest returned by inspection.
 
 ```json
-{"protocol":1,"id":"revision-2","op":"project.edit","params":{"base":"CURRENT_SHA256","edits":[{"id":"shape","set":{"fill":"#c35442"}}]}}
+{
+  "protocol": 1,
+  "id": "revision-2",
+  "op": "project.edit",
+  "params": { "base": "CURRENT_SHA256", "edits": [{ "id": "shape", "set": { "fill": "#c35442" } }] }
+}
 ```
 
 A stale digest leaves the project untouched. Re-read the current document before retrying. Revisions hash canonical UTF-8 JSON with sorted object keys and preserved array order. The active document is `prism.json`. Its assets array is authoritative. History files are indexed by SHA-256. A successful edit returns the two digests for a caller's revision journal. Writes require a local filesystem supporting exclusive creation, hard links and atomic rename. Prism serializes project writes with a `.prism-write` directory. If a writer crashed, first confirm all writers stopped and inspect the active file and history. Remove only an empty stale lock directory, then validate again. Unsupported filesystem operations fail closed.
@@ -38,17 +44,41 @@ A stale digest leaves the project untouched. Re-read the current document before
 Prepare a JSON file named brief.json with one template field. Supply an assets array with the actual SHA-256, path, rights and redistribution decision for each local file. Inside template, select the product, font and logo by ID. Optionally add an alpha mask of exactly the oriented photo size and a plate (background image) with a normalized focal point in its asset record. The example uses abbreviated digests for readability. Each digest must contain 64 lowercase hex characters.
 
 ```json
-{"template":{
-  "id":"autumn",
-  "assets":[
-    {"id":"bottle","path":"assets/bottle.png","sha256":"PHOTO_DIGEST","rights":"local-only","redistribute":false},
-    {"id":"type","path":"assets/type.woff2","sha256":"FONT_DIGEST","rights":"licensed","redistribute":false},
-    {"id":"mark","path":"assets/mark.svg","sha256":"MARK_DIGEST","rights":"owned","redistribute":false}
-  ],
-  "product":"bottle","font":"type","logo":"mark",
-  "headlines":["Ambre doux","Le calme d’un jardin au premier matin du printemps"],
-  "paper":"#eddfcc","light":"#fbf8f2","ink":"#231c18"
-}}
+{
+  "template": {
+    "id": "autumn",
+    "assets": [
+      {
+        "id": "bottle",
+        "path": "assets/bottle.png",
+        "sha256": "PHOTO_DIGEST",
+        "rights": "local-only",
+        "redistribute": false
+      },
+      {
+        "id": "type",
+        "path": "assets/type.woff2",
+        "sha256": "FONT_DIGEST",
+        "rights": "licensed",
+        "redistribute": false
+      },
+      {
+        "id": "mark",
+        "path": "assets/mark.svg",
+        "sha256": "MARK_DIGEST",
+        "rights": "owned",
+        "redistribute": false
+      }
+    ],
+    "product": "bottle",
+    "font": "type",
+    "logo": "mark",
+    "headlines": ["Ambre doux", "Le calme d’un jardin au premier matin du printemps"],
+    "paper": "#eddfcc",
+    "light": "#fbf8f2",
+    "ink": "#231c18"
+  }
+}
 ```
 
 ```sh
@@ -62,7 +92,12 @@ The example creates poster (1080 × 1350), banner (1600 × 600), thumbnail (1280
 To render, send a protocol request to the verified renderer worker for each output. Replace REVISION with the digest from inspection.
 
 ```json
-{"id":"poster-1","protocol":1,"op":"snapshot","params":{"base":"REVISION","output":"poster"}}
+{
+  "id": "poster-1",
+  "protocol": 1,
+  "op": "snapshot",
+  "params": { "base": "REVISION", "output": "poster" }
+}
 ```
 
 The renderer checks the six percent margin for safe layers, balances headlines and fits translations down to 36 pixels. It reports text_overflow if the copy needs rewriting. The optional plate uses a cover crop centered on its focal point, clamped to the source edges. Each output path includes its ID and project revision. Rendering a duplicate never replaces the existing export.
@@ -72,3 +107,7 @@ The renderer checks the six percent margin for safe layers, balances headlines a
 Place the approved source under `assets/` and provide an id, relative path, lowercase SHA-256, rights and explicit redistribute flag. The permitted rights are owned, licensed, local-only and revoked. Record required attribution. Confirm rights independently before authorizing any packaging. A local-only or revoked asset cannot be marked redistributable. A restricted or non-redistributable source blocks packaging. The original source remains in place. A package contains the selected revision and approved assets only. Preserve the workspace to keep all history. A second export of the same revision refuses a collision.
 
 Each asset path is a direct child of the assets directory. Nested paths, symlinks, active SVG, archives, scripts and external URLs are refused. Asset limits are in [the protocol](protocol.md). Projects are limited to 512 KiB of formatted JSON. Fonts resolve by declared ID and content digest. Use WOFF2, TTF or OTF with appropriate rights. No system font substitution is promised. Host and renderer checks are separate. A missing, changed or undecodable font must be fixed before rendering.
+
+## Saved selections
+
+A host can attach a versioned `still` record to a derived image in `project.import`. It identifies the source by asset ID and SHA-256, records the action and serialized recipe, and binds additional dependencies by ID and SHA-256. Inspect the mask against the oriented original and review the edges before accepting it. Use `project.still` with the current `base` revision and the mask's `asset` ID. Retain the returned revision for subsequent changes. Acceptance records the review in the project. It authorizes no upload, provider job or spending. To recover a previous selection, restore its project revision.

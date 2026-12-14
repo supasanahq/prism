@@ -14,7 +14,7 @@ halleyfy prism setup --dry-run --json
 Choose the [installation](docs/prism-platforms.md) that fits the project.
 
 - For editable projects, `halleyfy prism setup --component runtime` works offline.
-- For rendering and image editing, approve the downloads and run `halleyfy prism setup`. Native kits support Apple silicon and Intel Macs, Windows x64, and glibc Linux x64 and arm64 with Chromium system libraries. Masking additionally needs [authorized weights](docs/prism-image.md).
+- For rendering and image editing, approve the downloads and run `halleyfy prism setup`. Native kits support Apple silicon and Intel Macs, Windows x64, and glibc Linux x64 and arm64 with Chromium system libraries. The 0.1.1 development build accepts [existing masks](docs/prism-image.md) offline and leaves all AI operations to Halleyfy.
 - To render inside an isolated Linux container, run `halleyfy prism setup --docker` and add `--docker` to snapshot and render. Docker uses the network for setup. Rendering receives only the declared sources.
 
 Local work costs no service fees and uses no account. A missing component stops the operation. Execution never switches to a hosted service automatically.

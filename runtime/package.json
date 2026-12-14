@@ -1,12 +1,27 @@
 {
   "name": "@halleyfy/prism",
-  "version": "0.1.0",
+  "version": "0.1.1",
+  "private": true,
   "description": "Prism by Halleyfy • local creative runtime for agent harnesses",
   "license": "Apache-2.0",
-  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/supasanahq/prism.git",
+    "directory": "runtime"
+  },
+  "bin": {
+    "prism": "bin/prism.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "contracts/",
+    "NOTICE",
+    "CHANGES.md",
+    "THIRD-PARTY.md"
+  ],
   "type": "module",
-  "engines": { "node": ">=22.19.0" },
-  "bin": { "prism": "bin/prism.mjs" },
-  "repository": { "type": "git", "url": "https://github.com/supasanahq/prism.git", "directory": "runtime" },
-  "files": ["bin/", "src/", "contracts/", "NOTICE", "CHANGES.md", "THIRD-PARTY.md"]
+  "engines": {
+    "node": ">=22.19.0"
+  }
 }
