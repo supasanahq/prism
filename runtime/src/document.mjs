@@ -184,6 +184,53 @@ export function validateDocument(doc) {
       "Choose a currently authorized asset.",
     );
   }
+  // Recipes are inert data. Only an explicit new worker request may replay one.
+  // Resolve against earlier, immutable assets so a project cannot introduce cycles.
+  const priorAssets = new Map();
+  for (const [i, asset] of doc.assets.entries()) {
+    const edit = asset.still;
+    if (edit) {
+      const field = "$.assets[" + i + "].still";
+      const requireEdit = (ok) =>
+        requireField(
+          ok,
+          "invalid_still",
+          field,
+          "Bind the recipe to the original raster and its verified, ordered inputs.",
+        );
+      requireEdit(asset.path.endsWith(".png") && asset.width && asset.height);
+      requireEdit(!edit.accepted || edit.action === "select");
+      let recipe;
+      try {
+        recipe = JSON.parse(edit.recipe);
+      } catch {
+        requireEdit(false);
+      }
+      requireEdit(
+        isObject(recipe) && recipe.action === edit.action && recipe.asset === edit.source,
+      );
+      requireEdit(!Object.hasOwn(recipe, "base") && !Object.hasOwn(recipe, "save"));
+      const inputs = new Set([recipe.mask, recipe.other, recipe.candidate, recipe.lock]);
+      if (recipe.action === "adjust") {
+        requireEdit(Array.isArray(recipe.stack) && recipe.stack.length <= 32);
+        for (const step of recipe.stack) {
+          requireEdit(isObject(step));
+          inputs.add(step.mask);
+        }
+      }
+      inputs.delete(undefined);
+      requireEdit(inputs.size === edit.dependencies.length);
+      for (const input of edit.dependencies) requireEdit(inputs.delete(input.id));
+      for (const input of [{ id: edit.source, sha256: edit.source_sha256 }, ...edit.dependencies]) {
+        const dependency = priorAssets.get(input.id);
+        requireEdit(dependency?.sha256 === input.sha256);
+        reference(input.id, /\.(png|jpe?g|webp)$/, field);
+        requireEdit(dependency.rights !== "local-only" || asset.rights === "local-only");
+        requireEdit(!asset.redistribute || dependency.redistribute);
+      }
+    }
+    priorAssets.set(asset.id, asset);
+  }
   for (const [i, poster] of doc.posters.entries())
     requireField(
       poster.frame < frames,

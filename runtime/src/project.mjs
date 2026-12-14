@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { constants } from "node:fs";
 import { dirname, extname, join } from "node:path";
 import {
@@ -37,6 +37,7 @@ export const projectInputs = {
   },
   "project.edit": { base: "sha256", edits: "array<{id,set}>" },
   "project.restore": { base: "sha256", revision: "sha256" },
+  "project.still": { base: "sha256", asset: "reviewed selection ID" },
   "project.import": { base: "sha256", asset: "approved asset record" },
   "project.export": { base: "sha256" },
 };
@@ -224,7 +225,15 @@ async function ingest(root, doc, asset) {
   next.assets.push(asset);
   validateDocument(next);
   check(asset.rights !== "revoked", "rights_revoked", "asset", "Use an approved source.");
-  const dest = "assets/" + asset.sha256 + extname(asset.path);
+  // Multiple recipes can legitimately produce identical bytes (e.g. a bypass).
+  const dest =
+    "assets/" +
+    (asset.still
+      ? createHash("sha256")
+          .update(asset.id + ":" + asset.sha256)
+          .digest("hex")
+      : asset.sha256) +
+    extname(asset.path);
   await withStagedAssets(root, [asset], async ({ stage, files }) => {
     const target = join(root, dest);
     if (!(await stat(target))) {
@@ -337,7 +346,17 @@ async function transact(root, op, params) {
       if (op === "project.split") next = split(prior, params);
       else if (op === "project.edit") next = changes(prior, params.edits);
       else if (op === "project.import") next = await ingest(root, prior, params.asset);
-      else if (op === "project.restore") {
+      else if (op === "project.still") {
+        next = structuredClone(prior);
+        const selection = next.assets.find((a) => a.id === params.asset);
+        check(
+          selection?.still?.action === "select" && selection.rights !== "revoked",
+          "invalid_selection",
+          "asset",
+          "Review a saved selection before accepting it.",
+        );
+        selection.still.accepted = true;
+      } else if (op === "project.restore") {
         const history = await directory(root, "history");
         next = await read(join(history, revision(params.revision, "revision") + ".json"));
         check(

@@ -191,3 +191,53 @@ test("CLI streams project commands and actionable validation errors", (t) => {
   assert.equal(last.error.code, "invalid_revision");
   assert.equal(last.error.field, "base");
 });
+
+test("selection provenance follows the source, acceptance and undo are revisioned", async (t) => {
+  const { root, run } = fixture(t);
+  const bytes = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Z5dYAAAAASUVORK5CYII=",
+    "base64",
+  );
+  const source = {
+    id: "photo",
+    path: "assets/source.png",
+    rights: "owned",
+    redistribute: true,
+    sha256: hash(bytes),
+  };
+  writeFileSync(join(root, source.path), bytes);
+  const init = await run("init");
+  const { revision: base } = await run("import", { base: init.revision, asset: source });
+  const mask = {
+    ...source,
+    id: "patch",
+    width: 1,
+    height: 1,
+    still: {
+      version: 1,
+      source: "photo",
+      source_sha256: source.sha256,
+      action: "select",
+      accepted: false,
+      dependencies: [],
+      recipe: JSON.stringify({
+        asset: "photo",
+        action: "select",
+        shape: { kind: "rect", x: 0, y: 0, width: 1, height: 1 },
+      }),
+    },
+  };
+  await assert.rejects(
+    run("import", {
+      base,
+      asset: { ...mask, still: { ...mask.still, source_sha256: hash("other") } },
+    }),
+    { code: "invalid_still" },
+  );
+  const edit = await run("import", { base, asset: mask });
+  await assert.rejects(run("still", { base, asset: "patch" }), { code: "stale_revision" });
+  const reviewed = await run("still", { base: edit.revision, asset: "patch" });
+  assert.equal((await run("inspect")).document.assets[1].still.accepted, true);
+  await run("restore", { base: reviewed.revision, revision: edit.revision });
+  assert.equal((await run("inspect")).document.assets[1].still.accepted, false);
+});

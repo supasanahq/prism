@@ -174,6 +174,43 @@
           "minLength": 1,
           "maxLength": 500
         },
+        "still": {
+          "type": "object",
+          "properties": {
+            "version": { "const": 1 },
+            "source": { "$ref": "#/$defs/id" },
+            "source_sha256": { "$ref": "#/$defs/sha" },
+            "action": {
+              "enum": ["select", "cutout", "composite", "adjust", "prepare", "provider-mask"]
+            },
+            "accepted": { "type": "boolean" },
+            "recipe": { "type": "string", "minLength": 2, "maxLength": 32768 },
+            "dependencies": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 36,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": { "$ref": "#/$defs/id" },
+                  "sha256": { "$ref": "#/$defs/sha" }
+                },
+                "required": ["id", "sha256"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "version",
+            "source",
+            "source_sha256",
+            "action",
+            "recipe",
+            "dependencies",
+            "accepted"
+          ],
+          "additionalProperties": false
+        },
         "focal": {
           "type": "object",
           "properties": {
