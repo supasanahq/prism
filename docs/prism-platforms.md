@@ -1,4 +1,4 @@
-# Prism 0.1.1 development distribution
+# Prism 0.1.1 distribution
 
 Use the matching Halleyfy CLI. The runtime can validate projects without downloads. The renderer and photo workers each have a separate, platform-specific manifest. Run `halleyfy prism setup --dry-run --json` for the archive list, sizes and terms. Node 22.19 or later is required. Native media builds target Windows x64, macOS arm64 and x64, and glibc Linux arm64 and x64 with Chromium system libraries. Use the Docker renderer where a compatible browser sandbox or shared libraries are unavailable.
 
