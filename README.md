@@ -4,7 +4,7 @@ Prism lets an agent turn one editable project into a poster and a matching short
 
 ## Get started
 
-Use [Prism 0.1.0](https://github.com/supasanahq/prism/releases/tag/v0.1.0) with Halleyfy CLI 0.4.0. Test for supported features in the agent's own environment.
+Use [Prism 0.1.1](https://github.com/supasanahq/prism/releases/tag/v0.1.1) with Halleyfy CLI 0.6.0. Test for supported features in the agent's own environment.
 
 ```sh
 halleyfy capabilities --offline --json

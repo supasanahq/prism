@@ -1,0 +1,497 @@
+{
+  "runtime": {
+    "digest": "84fdce8687c0eed9dfd7fd9c187b9bf7ccddd50bce84f994dac8892beb7e1c10",
+    "bytes": 116808,
+    "version": "0.1.1",
+    "protocol": 1,
+    "platform": "portable",
+    "artifact": {
+      "url": "https://github.com/supasanahq/prism/releases/download/v0.1.1/prism-0.1.1-portable-runtime.json.gz",
+      "bytes": 50461,
+      "sha256": "70c958ed4dc52bef216bbd536be4f4e9de7eb79abf15c9356e90f24f18be79ba"
+    },
+    "downloads": []
+  },
+  "targets": {
+    "linux-x64": {
+      "tools": {
+        "browser": {
+          "url": "https://storage.googleapis.com/chrome-for-testing-public/158.0.8127.36/linux64/chrome-headless-shell-linux64.zip",
+          "bytes": 132087165,
+          "sha256": "2d3a23017323c54fd457a678e4351f895c4076d8050e39d5aa6247f93448b73a",
+          "executable": "chrome-headless-shell",
+          "exeSha256": "ed65d54a43663fa60ed8a277329fe73f307c31dd5b5db8dcfe91fda4274cf963",
+          "expanded": 295584662
+        },
+        "ffmpeg": {
+          "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffmpeg-linux-x64.gz",
+          "bytes": 29354986,
+          "sha256": "bfe8a8fc511530457b528c48d77b5737527b504a3797a9bc4866aeca69c2dffa",
+          "executable": "ffmpeg",
+          "expanded": 79826272,
+          "exeSha256": "e7e7fb30477f717e6f55f9180a70386c62677ef8a4d4d1a5d948f4098aa3eb99"
+        },
+        "ffprobe": {
+          "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffprobe-linux-x64.gz",
+          "bytes": 29276839,
+          "sha256": "25d9b6ccb05e3d9de9e04e31e2506d8dd7f9f0418981965ac6df12e8d3afd067",
+          "executable": "ffprobe",
+          "expanded": 79665792,
+          "exeSha256": "4f231a1960d83e403d08f7971e271707bec278a9ae18e21b8b5b03186668450d"
+        }
+      },
+      "renderer": {
+        "digest": "15010da3efc881ee5f64a0af6cac5dc937000d55e76fde63ef735e56293a4a9e",
+        "bytes": 5329710,
+        "version": "0.1.1",
+        "protocol": 1,
+        "platform": "linux-x64",
+        "artifact": {
+          "url": "https://github.com/supasanahq/prism/releases/download/v0.1.1/prism-0.1.1-linux-x64-renderer.json.gz",
+          "bytes": 1885067,
+          "sha256": "2fc6719829a903bc22230b805a3ae850bdbe35297690b04d338e99c171002c6b"
+        },
+        "downloads": []
+      },
+      "pins": {
+        "core": "5c1d6ca1e1712352363e9a70d4561b5cf83a4d69d4c0b7a16fca30bf45edb052",
+        "browser": "ed65d54a43663fa60ed8a277329fe73f307c31dd5b5db8dcfe91fda4274cf963",
+        "ffmpeg": "e7e7fb30477f717e6f55f9180a70386c62677ef8a4d4d1a5d948f4098aa3eb99",
+        "ffprobe": "4f231a1960d83e403d08f7971e271707bec278a9ae18e21b8b5b03186668450d"
+      },
+      "image": {
+        "digest": "5d30961b9451c4b5e59bea125297296756148395b27e06c1ad2ce158da2802c9",
+        "bytes": 19459757,
+        "version": "0.1.1",
+        "protocol": 1,
+        "platform": "linux-x64",
+        "artifact": {
+          "url": "https://github.com/supasanahq/prism/releases/download/v0.1.1/prism-0.1.1-linux-x64-image.json.gz",
+          "bytes": 118765,
+          "sha256": "1dabb9275cc5488d747eba43b6ce67bb5b9d1bef7e5494178d0731bfbc42b5ae"
+        },
+        "downloads": [
+          {
+            "url": "https://registry.npmjs.org/@img/sharp-linux-x64/-/sharp-linux-x64-0.35.5.tgz",
+            "sha256": "556787285d3244c07686a355de5b5a4c4d0019a12785bf24764e756a96ea3334",
+            "bytes": 186507
+          },
+          {
+            "url": "https://registry.npmjs.org/@img/sharp-libvips-linux-x64/-/sharp-libvips-linux-x64-1.3.4.tgz",
+            "sha256": "e371cb713fc8822c96a0d3fb60a3d092799d0aefab6d7f1fb3b72d8d75f1d109",
+            "bytes": 8219515
+          }
+        ],
+        "dependencies": [
+          {
+            "name": "sharp",
+            "version": "0.35.5",
+            "license": "Apache-2.0"
+          },
+          {
+            "name": "detect-libc",
+            "version": "2.1.2",
+            "license": "Apache-2.0"
+          },
+          {
+            "name": "@img/colour",
+            "version": "1.1.0",
+            "license": "MIT"
+          },
+          {
+            "name": "@img/sharp-linux-x64",
+            "version": "0.35.5",
+            "license": "Apache-2.0"
+          },
+          {
+            "name": "@img/sharp-libvips-linux-x64",
+            "version": "1.3.4",
+            "license": "LGPL-3.0-or-later"
+          }
+        ]
+      }
+    },
+    "linux-arm64": {
+      "tools": {
+        "browser": {
+          "url": "https://storage.googleapis.com/chrome-for-testing-public/158.0.8127.36/linux-arm64/chrome-headless-shell-linux-arm64.zip",
+          "bytes": 129938239,
+          "sha256": "176ee5c55486c22de43128871189061365ea28e881fc96016fd18e7cb59437c8",
+          "executable": "chrome-headless-shell",
+          "exeSha256": "be17eb55973db1e498a78bc1baec89f200cf687b3da3f58f5d9607b7f79a3192",
+          "expanded": 296503825
+        },
+        "ffmpeg": {
+          "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffmpeg-linux-arm64.gz",
+          "bytes": 25568691,
+          "sha256": "754a678672298bc68156adff58aa7385a592c2b30b1d0ae8750c45c915c4bac0",
+          "executable": "ffmpeg",
+          "expanded": 51134160,
+          "exeSha256": "6bb182d0d75d23028db82e9e4f723ca69b853d055698486e6984ddb2c06fb8ce"
+        },
+        "ffprobe": {
+          "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffprobe-linux-arm64.gz",
+          "bytes": 25493573,
+          "sha256": "2ab6aba60ee84412dff9188720703376cb4e7aaf7e0b5e43aa8249f2acae5bf8",
+          "executable": "ffprobe",
+          "expanded": 50994160,
+          "exeSha256": "d17ae9b4c297d48e2521ba14e417bb0537c6ff77c584cdbcd6bb0d8d0307a2e8"
+        }
+      },
+      "renderer": {
+        "digest": "f53fbb9aaed4ed4fadc220df5ff6373ccf062a101c64bd10f9ec11a28146589a",
+        "bytes": 5329710,
+        "version": "0.1.1",
+        "protocol": 1,
+        "platform": "linux-arm64",
+        "artifact": {
+          "url": "https://github.com/supasanahq/prism/releases/download/v0.1.1/prism-0.1.1-linux-arm64-renderer.json.gz",
+          "bytes": 1885064,
+          "sha256": "87c7f746cd6dda125e57774c24e972f0950bf4f88d1c80baffc35deca484a55e"
+        },
+        "downloads": []
+      },
+      "pins": {
+        "core": "5c1d6ca1e1712352363e9a70d4561b5cf83a4d69d4c0b7a16fca30bf45edb052",
+        "browser": "be17eb55973db1e498a78bc1baec89f200cf687b3da3f58f5d9607b7f79a3192",
+        "ffmpeg": "6bb182d0d75d23028db82e9e4f723ca69b853d055698486e6984ddb2c06fb8ce",
+        "ffprobe": "d17ae9b4c297d48e2521ba14e417bb0537c6ff77c584cdbcd6bb0d8d0307a2e8"
+      },
+      "image": {
+        "digest": "c4e3713fe16f7926bda438b16b24cb5fda7b91a4affa0afe5e63c0b557f20393",
+        "bytes": 19200201,
+        "version": "0.1.1",
+        "protocol": 1,
+        "platform": "linux-arm64",
+        "artifact": {
+          "url": "https://github.com/supasanahq/prism/releases/download/v0.1.1/prism-0.1.1-linux-arm64-image.json.gz",
+          "bytes": 118681,
+          "sha256": "b7f30acac178d64eac8a725498b954d67b1cc304be3b87b995ab5dddf65191f5"
+        },
+        "downloads": [
+          {
+            "url": "https://registry.npmjs.org/@img/sharp-linux-arm64/-/sharp-linux-arm64-0.35.5.tgz",
+            "sha256": "2ba164e9d4d2f56bfc2a1b8badff07f49d1c98c061dde23efbf97617d23be07d",
+            "bytes": 174710
+          },
+          {
+            "url": "https://registry.npmjs.org/@img/sharp-libvips-linux-arm64/-/sharp-libvips-linux-arm64-1.3.4.tgz",
+            "sha256": "495e6c63c797c6b080a9dbd827a8cc0790b77f8f7d5d82f1764dadfc5068a845",
+            "bytes": 8485392
+          }
+        ],
+        "dependencies": [
+          {
+            "name": "sharp",
+            "version": "0.35.5",
+            "license": "Apache-2.0"
+          },
+          {
+            "name": "detect-libc",
+            "version": "2.1.2",
+            "license": "Apache-2.0"
+          },
+          {
+            "name": "@img/colour",
+            "version": "1.1.0",
+            "license": "MIT"
+          },
+          {
+            "name": "@img/sharp-linux-arm64",
+            "version": "0.35.5",
+            "license": "Apache-2.0"
+          },
+          {
+            "name": "@img/sharp-libvips-linux-arm64",
+            "version": "1.3.4",
+            "license": "LGPL-3.0-or-later"
+          }
+        ]
+      }
+    },
+    "win32-x64": {
+      "tools": {
+        "browser": {
+          "url": "https://storage.googleapis.com/chrome-for-testing-public/158.0.8127.36/win64/chrome-headless-shell-win64.zip",
+          "bytes": 127876264,
+          "sha256": "9655950dfeddf565561cd64cfe8ee716ccd6482fa3798503b632219efc65a71e",
+          "executable": "chrome-headless-shell.exe",
+          "exeSha256": "c8522395b1e3c0cb9c86308b4a963abf6a2bb49d28acddb76ca26fe8b68a3be5",
+          "expanded": 297877099
+        },
+        "ffmpeg": {
+          "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffmpeg-win32-x64.gz",
+          "bytes": 29581307,
+          "sha256": "8883a3dffbd0a16cf4ef95206ea05283f78908dbfb118f73c83f4951dcc06d77",
+          "executable": "ffmpeg.exe",
+          "expanded": 82797568,
+          "exeSha256": "04e1307997530f9cf2fe35cba2ca7e8875ca91da02f89d6c7243df819c94ad00"
+        },
+        "ffprobe": {
+          "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffprobe-win32-x64.gz",
+          "bytes": 29521644,
+          "sha256": "f309e6223ad89d2fe54bccd420a7709b66fd27540674e92309578ed491a43c8d",
+          "executable": "ffprobe.exe",
+          "expanded": 82668032,
+          "exeSha256": "3a7e2dc003dc2cd1472827e4c7c4f056ae1ae0ae7c5bbc580c99b49827351ba4"
+        }
+      },
+      "renderer": {
+        "digest": "f60004a242fb4a681c2cb9d9f23256f3ea68a2583e441b5b82e9e8865694e333",
+        "bytes": 5329710,
+        "version": "0.1.1",
+        "protocol": 1,
+        "platform": "win32-x64",
+        "artifact": {
+          "url": "https://github.com/supasanahq/prism/releases/download/v0.1.1/prism-0.1.1-win32-x64-renderer.json.gz",
+          "bytes": 1885065,
+          "sha256": "a069e901c25bcf89098e562813b784379151c68c8537118cc100103d6170de87"
+        },
+        "downloads": []
+      },
+      "pins": {
+        "core": "5c1d6ca1e1712352363e9a70d4561b5cf83a4d69d4c0b7a16fca30bf45edb052",
+        "browser": "c8522395b1e3c0cb9c86308b4a963abf6a2bb49d28acddb76ca26fe8b68a3be5",
+        "ffmpeg": "04e1307997530f9cf2fe35cba2ca7e8875ca91da02f89d6c7243df819c94ad00",
+        "ffprobe": "3a7e2dc003dc2cd1472827e4c7c4f056ae1ae0ae7c5bbc580c99b49827351ba4"
+      },
+      "image": {
+        "digest": "4412de7a77bbdc6076d8a63679d44bab686a0b930c16d06820ab254e7ae3dd19",
+        "bytes": 20140747,
+        "version": "0.1.1",
+        "protocol": 1,
+        "platform": "win32-x64",
+        "artifact": {
+          "url": "https://github.com/supasanahq/prism/releases/download/v0.1.1/prism-0.1.1-win32-x64-image.json.gz",
+          "bytes": 119208,
+          "sha256": "a0250a4389974e6366df94b2105caa3ccbe7de67b176f6cd082f1f7c4af6cad1"
+        },
+        "downloads": [
+          {
+            "url": "https://registry.npmjs.org/@img/sharp-win32-x64/-/sharp-win32-x64-0.35.5.tgz",
+            "sha256": "16a804181ddd258ca6fe7079b2faa0c0356654c9db3d93ab0a80ec5e5161c3d4",
+            "bytes": 8575353
+          }
+        ],
+        "dependencies": [
+          {
+            "name": "sharp",
+            "version": "0.35.5",
+            "license": "Apache-2.0"
+          },
+          {
+            "name": "detect-libc",
+            "version": "2.1.2",
+            "license": "Apache-2.0"
+          },
+          {
+            "name": "@img/colour",
+            "version": "1.1.0",
+            "license": "MIT"
+          },
+          {
+            "name": "@img/sharp-win32-x64",
+            "version": "0.35.5",
+            "license": "Apache-2.0 AND LGPL-3.0-or-later"
+          }
+        ]
+      }
+    },
+    "darwin-x64": {
+      "tools": {
+        "browser": {
+          "url": "https://storage.googleapis.com/chrome-for-testing-public/158.0.8127.36/mac-x64/chrome-headless-shell-mac-x64.zip",
+          "bytes": 112306247,
+          "sha256": "e0c5d07d8f5bcc5bdd5ef370e7daf3770856b585fcc9eecf441c7e3bb2e3d1cf",
+          "executable": "chrome-headless-shell",
+          "exeSha256": "6111c68b267b637384ce8accfc566e3b5e61473b4798dc6247c8ab573ba77e62",
+          "expanded": 220910211
+        },
+        "ffmpeg": {
+          "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffmpeg-darwin-x64.gz",
+          "bytes": 25296431,
+          "sha256": "929b375c1182d956c51f7ac25e0b2b0411fb01f6f407aa15c9758efeb4242106",
+          "executable": "ffmpeg",
+          "expanded": 78862176,
+          "exeSha256": "ebdddc936f61e14049a2d4b549a412b8a40deeff6540e58a9f2a2da9e6b18894"
+        },
+        "ffprobe": {
+          "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffprobe-darwin-x64.gz",
+          "bytes": 25239438,
+          "sha256": "d4da574d6e2e197bd259b47d69cf262df9e312af24ad960444f6d806d3d4c186",
+          "executable": "ffprobe",
+          "expanded": 78780408,
+          "exeSha256": "fa3add0ce901f7241abe0dfc0155d958fc834aca3f8ce61f87cc712ae669c1e0"
+        }
+      },
+      "renderer": {
+        "digest": "a3994a18873e964dc2e0b420e57bebfbc040648ae8642c4e2e86417164eb4ce4",
+        "bytes": 5329710,
+        "version": "0.1.1",
+        "protocol": 1,
+        "platform": "darwin-x64",
+        "artifact": {
+          "url": "https://github.com/supasanahq/prism/releases/download/v0.1.1/prism-0.1.1-darwin-x64-renderer.json.gz",
+          "bytes": 1885058,
+          "sha256": "67c3a1ee2eddc0f0d9cb4a412fc92b166364df20ad3402253beb3d301aa38aed"
+        },
+        "downloads": []
+      },
+      "pins": {
+        "core": "5c1d6ca1e1712352363e9a70d4561b5cf83a4d69d4c0b7a16fca30bf45edb052",
+        "browser": "6111c68b267b637384ce8accfc566e3b5e61473b4798dc6247c8ab573ba77e62",
+        "ffmpeg": "ebdddc936f61e14049a2d4b549a412b8a40deeff6540e58a9f2a2da9e6b18894",
+        "ffprobe": "fa3add0ce901f7241abe0dfc0155d958fc834aca3f8ce61f87cc712ae669c1e0"
+      },
+      "image": {
+        "digest": "aa209dfc5f3c73c0611bd431acb3e6c1f4d77a0f2df683cf8977a69ecf6c1008",
+        "bytes": 20970299,
+        "version": "0.1.1",
+        "protocol": 1,
+        "platform": "darwin-x64",
+        "artifact": {
+          "url": "https://github.com/supasanahq/prism/releases/download/v0.1.1/prism-0.1.1-darwin-x64-image.json.gz",
+          "bytes": 118769,
+          "sha256": "8527c7f3a534812dc6ac4729d427f643354333f352975fd90a4683f14dd2abd0"
+        },
+        "downloads": [
+          {
+            "url": "https://registry.npmjs.org/@img/sharp-darwin-x64/-/sharp-darwin-x64-0.35.5.tgz",
+            "sha256": "56c3308ae36d93bb9332217d78a330505c2c710d874d24354116629a035fdcd7",
+            "bytes": 115473
+          },
+          {
+            "url": "https://registry.npmjs.org/@img/sharp-libvips-darwin-x64/-/sharp-libvips-darwin-x64-1.3.4.tgz",
+            "sha256": "02a59a80669f04591bb050398e3fe2aa1a736624339e6aeafb9a7f33d3599b4f",
+            "bytes": 8936495
+          }
+        ],
+        "dependencies": [
+          {
+            "name": "sharp",
+            "version": "0.35.5",
+            "license": "Apache-2.0"
+          },
+          {
+            "name": "detect-libc",
+            "version": "2.1.2",
+            "license": "Apache-2.0"
+          },
+          {
+            "name": "@img/colour",
+            "version": "1.1.0",
+            "license": "MIT"
+          },
+          {
+            "name": "@img/sharp-darwin-x64",
+            "version": "0.35.5",
+            "license": "Apache-2.0"
+          },
+          {
+            "name": "@img/sharp-libvips-darwin-x64",
+            "version": "1.3.4",
+            "license": "LGPL-3.0-or-later"
+          }
+        ]
+      }
+    },
+    "darwin-arm64": {
+      "tools": {
+        "browser": {
+          "url": "https://storage.googleapis.com/chrome-for-testing-public/158.0.8127.36/mac-arm64/chrome-headless-shell-mac-arm64.zip",
+          "bytes": 105057133,
+          "sha256": "c24d40a3786322ff3a5e3ac6eed162226cbaf07ebe468715407827226b0f8897",
+          "executable": "chrome-headless-shell",
+          "exeSha256": "aadfb5b2866e701a4c7ca79077250c8bc8276f8e28a64bce5f91d1bf899511b7",
+          "expanded": 215214611
+        },
+        "ffmpeg": {
+          "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffmpeg-darwin-arm64.gz",
+          "bytes": 19246198,
+          "sha256": "8923876afa8db5585022d7860ec7e589af192f441c56793971276d450ed3bbfa",
+          "executable": "ffmpeg",
+          "expanded": 45568216,
+          "exeSha256": "a90e3db6a3fd35f6074b013f948b1aa45b31c6375489d39e572bea3f18336584"
+        },
+        "ffprobe": {
+          "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffprobe-darwin-arm64.gz",
+          "bytes": 19207077,
+          "sha256": "d986a8ec7b030899fe66a8a288ed809a3543338705a3ce178cfb85869c5d80be",
+          "executable": "ffprobe",
+          "expanded": 45528808,
+          "exeSha256": "bb2db6f5d8cef919da12fbf592119a987202a8c060a886f3cab091f9cab90b64"
+        }
+      },
+      "renderer": {
+        "digest": "4b0071db6e2cba030c4cd79cbd91cbce5ae172db949dc643b6175c6d4cb0540d",
+        "bytes": 5329710,
+        "version": "0.1.1",
+        "protocol": 1,
+        "platform": "darwin-arm64",
+        "artifact": {
+          "url": "https://github.com/supasanahq/prism/releases/download/v0.1.1/prism-0.1.1-darwin-arm64-renderer.json.gz",
+          "bytes": 1885067,
+          "sha256": "9d69a502396305845e22e27cd841874bfa4ab32fb3730b4ded30c344676f696a"
+        },
+        "downloads": []
+      },
+      "pins": {
+        "core": "5c1d6ca1e1712352363e9a70d4561b5cf83a4d69d4c0b7a16fca30bf45edb052",
+        "browser": "aadfb5b2866e701a4c7ca79077250c8bc8276f8e28a64bce5f91d1bf899511b7",
+        "ffmpeg": "a90e3db6a3fd35f6074b013f948b1aa45b31c6375489d39e572bea3f18336584",
+        "ffprobe": "bb2db6f5d8cef919da12fbf592119a987202a8c060a886f3cab091f9cab90b64"
+      },
+      "image": {
+        "digest": "1dce24fffebb08da6ffc91a45c17aab6e73cd266f0470ccd722db52d67dc75c7",
+        "bytes": 18857319,
+        "version": "0.1.1",
+        "protocol": 1,
+        "platform": "darwin-arm64",
+        "artifact": {
+          "url": "https://github.com/supasanahq/prism/releases/download/v0.1.1/prism-0.1.1-darwin-arm64-image.json.gz",
+          "bytes": 118791,
+          "sha256": "55205d310c9dac89eadfa3e7347bc5f9aef1885ad7613fbb7afc5f2740c4fe45"
+        },
+        "downloads": [
+          {
+            "url": "https://registry.npmjs.org/@img/sharp-darwin-arm64/-/sharp-darwin-arm64-0.35.5.tgz",
+            "sha256": "52168af984c322e5548bebfb437a9976244824338ea5b8a5b1e0cdaaf06480cb",
+            "bytes": 110737
+          },
+          {
+            "url": "https://registry.npmjs.org/@img/sharp-libvips-darwin-arm64/-/sharp-libvips-darwin-arm64-1.3.4.tgz",
+            "sha256": "e8350e62344d027995ef46cdd97a5ea1c88bc54ab82ab8c3fcb0c076d839675f",
+            "bytes": 8341921
+          }
+        ],
+        "dependencies": [
+          {
+            "name": "sharp",
+            "version": "0.35.5",
+            "license": "Apache-2.0"
+          },
+          {
+            "name": "detect-libc",
+            "version": "2.1.2",
+            "license": "Apache-2.0"
+          },
+          {
+            "name": "@img/colour",
+            "version": "1.1.0",
+            "license": "MIT"
+          },
+          {
+            "name": "@img/sharp-darwin-arm64",
+            "version": "0.35.5",
+            "license": "Apache-2.0"
+          },
+          {
+            "name": "@img/sharp-libvips-darwin-arm64",
+            "version": "1.3.4",
+            "license": "LGPL-3.0-or-later"
+          }
+        ]
+      }
+    }
+  }
+}
