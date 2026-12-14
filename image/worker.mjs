@@ -1,12 +1,23 @@
+import { constants } from "node:fs";
 import { once } from "node:events";
 import { join } from "node:path";
-import { readFile, mkdir, mkdtemp, lstat, link, rm, writeFile, realpath } from "node:fs/promises";
+import {
+  readFile,
+  open,
+  mkdir,
+  mkdtemp,
+  lstat,
+  link,
+  rm,
+  writeFile,
+  realpath,
+} from "node:fs/promises";
 import { requests, validate, dispatch, localOperation, failure } from "../runtime/src/protocol.mjs";
 import { projectOperation } from "../runtime/src/project.mjs";
 import { DocumentError, canonical } from "../runtime/src/document.mjs";
 import { AssetError, withStagedAssets } from "../runtime/src/stage.mjs";
 import { inspectPhoto, editPhoto, digest } from "./photo.mjs";
-import { component, segment } from "./optional.mjs";
+import { editorInput, editorRequest, renderEditor } from "./editor.mjs";
 import { check } from "./geometry.mjs";
 
 const input = { base: "sha256", asset: "project raster ID" };
@@ -34,25 +45,42 @@ const operations = {
     formats: ["png", "jpeg", "webp"],
     metadata: ["strip"],
     mask: ["alpha"],
-    segmentation: [],
+  },
+  "image.still": {
+    ...localOperation(editorInput, "image-receipt", true),
+    formats: ["png"],
+    metadata: ["strip"],
   },
 };
-operations["image.cutout"] = {
-  ...localOperation({ ...input, subject: "portrait | product" }, "draft-alpha-mask", true),
-  segmentation: component === "image" ? [] : [component],
-  available: component !== "image",
-  requires: ["matching subject weights"],
-  formats: ["png"],
-};
-if (component !== "image") {
-  delete operations["image.inspect"];
-  delete operations["image.edit"];
-}
 const controller = new AbortController();
 process.once("SIGTERM", () => controller.abort());
 process.once("SIGINT", () => controller.abort());
 
-async function publish(workspace, name, bytes, signal) {
+// A duplicate still recipe can be replayed while planning or resuming a job.
+// Never overwrite an existing export, follow a symlink or reuse modified bytes.
+async function matches(path, bytes, signal) {
+  const stat = await lstat(path);
+  if (!stat.isFile() || stat.nlink !== 1 || stat.size !== bytes.length) return false;
+  const file = await open(
+    path,
+    constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0),
+  );
+  try {
+    const pinned = await file.stat();
+    return (
+      pinned.dev === stat.dev &&
+      pinned.ino === stat.ino &&
+      pinned.nlink === 1 &&
+      pinned.isFile() &&
+      pinned.size === bytes.length &&
+      (await file.readFile({ signal })).equals(bytes)
+    );
+  } finally {
+    await file.close();
+  }
+}
+
+async function publish(workspace, name, bytes, signal, reusable = false) {
   const dir = join(workspace, "renders");
   try {
     await mkdir(dir, { mode: 0o700 });
@@ -73,6 +101,8 @@ async function publish(workspace, name, bytes, signal) {
     try {
       await link(file, join(dir, name));
     } catch (e) {
+      if (e.code === "EEXIST" && reusable && (await matches(join(dir, name), bytes, signal)))
+        return "renders/" + name;
       if (e.code === "EEXIST")
         throw new DocumentError(
           "output_exists",
@@ -88,25 +118,14 @@ async function publish(workspace, name, bytes, signal) {
 }
 
 async function photo({ op, params }, signal) {
-  if (op === "image.cutout") {
-    check(
-      ["product", "portrait"].includes(params.subject),
-      "subject",
-      "Choose portrait or product or supply an approved alpha mask.",
-      "unsupported_subject",
-    );
-    check(
-      component === "image" || params.subject === component,
-      "subject",
-      "Supply an approved alpha mask or install the matching model. Remote segmentation requires a separate authorized quote.",
-      "unsupported_subject",
-    );
-  }
   const workspace = await realpath(process.cwd());
   const { revision, document } = await projectOperation(workspace, "project.inspect", {});
   check(revision === params.base, "base", "Inspect the current revision.", "stale_revision");
-  const assets = ["asset", ...(params.mask === undefined ? [] : ["mask"])].map((key) => {
-    const a = document.assets.find((a) => a.id === params[key]);
+  const request = op === "image.still" ? editorRequest(params) : null;
+  const ids = request?.ids ?? new Map([[params.asset, "asset"]]);
+  if (!request && params.mask !== undefined) ids.set(params.mask, "mask");
+  const assets = Array.from(ids, ([id, key]) => {
+    const a = document.assets.find((a) => a.id === id);
     check(
       a && /\.(jpe?g|png|webp)$/.test(a.path),
       key,
@@ -116,7 +135,7 @@ async function photo({ op, params }, signal) {
     check(a.rights !== "revoked", key, "Use an approved source.", "rights_revoked");
     return a;
   });
-  if (op === "image.edit")
+  if (op === "image.edit" || (request && ["cutout", "composite", "adjust"].includes(params.action)))
     check(
       !document.scenes.some((s) =>
         s.layers.some((l) => l.locked && (l.asset === params.asset || l.mask === params.asset)),
@@ -135,31 +154,37 @@ async function photo({ op, params }, signal) {
         "Use at most 64 MiB per photo.",
         "asset_limit",
       );
-      const [bytes, mask] = await Promise.all(
-        files.map((f) => readFile(join(stage, f.filename), { signal })),
-      );
-      const source = { revision, asset: params.asset, source_sha256: files[0].sha256 };
-      if (op === "image.inspect") return { ...source, ...(await inspectPhoto(bytes)) };
-      if (op === "image.cutout") {
-        const { output, report } = await segment(bytes, params.subject, signal);
-        const recipe_sha256 = digest(canonical({ ...params, model: report.model_sha256 }));
-        const path = await publish(
-          workspace,
-          params.asset + "-mask-" + recipe_sha256 + ".png",
-          output,
-          signal,
-        );
-        return { ...source, recipe_sha256, path, ...report };
-      }
-      const { bytes: output, report } = await editPhoto(bytes, params.recipe, mask);
+      const byId = new Map(files.map((file) => [file.id, file]));
+      const read = (id) => readFile(join(stage, byId.get(id).filename), { signal });
+      const source = {
+        revision,
+        asset: params.asset,
+        source_sha256: byId.get(params.asset).sha256,
+      };
+      if (op === "image.inspect")
+        return { ...source, ...(await inspectPhoto(await read(params.asset))) };
+      const { bytes: output, report } = request
+        ? await renderEditor(params, request, byId, read)
+        : await editPhoto(
+            await read(params.asset),
+            params.recipe,
+            params.mask === undefined ? undefined : await read(params.mask),
+          );
       const recipe_sha256 = digest(canonical(params));
       const path = await publish(
         workspace,
         params.asset + "-" + recipe_sha256 + "." + report.format,
         output,
         signal,
+        request !== null,
       );
-      return { ...source, mask_sha256: files[1]?.sha256, recipe_sha256, path, ...report };
+      return {
+        ...source,
+        mask_sha256: byId.get(params.mask)?.sha256,
+        recipe_sha256,
+        path,
+        ...report,
+      };
     },
     { signal },
   );
@@ -174,7 +199,7 @@ async function handle(request) {
     for await (const event of dispatch(request)) {
       if (event.type === "result") {
         event.data.operations = operations;
-        event.data.component = component;
+        event.data.component = "image";
       }
       await send(event);
     }
